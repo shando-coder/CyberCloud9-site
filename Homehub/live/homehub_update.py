@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 from contextlib import contextmanager
@@ -40,7 +41,7 @@ def atomic_write(path, data):
             os.unlink(filename)
 
 def download():
-    req = urllib.request.Request(URL, headers={"User-Agent": "HomeHub-local-updater", "Cache-Control": "no-cache"})
+    req = urllib.request.Request(URL + "?homehub_check=" + str(time.time_ns()), headers={"User-Agent": "HomeHub-local-updater", "Cache-Control": "no-cache, no-store", "Pragma": "no-cache"})
     with urllib.request.urlopen(req, timeout=15) as response:
         if not response.geturl().startswith("https://raw.githubusercontent.com/shando-coder/CyberCloud9-site/"):
             raise ValueError("Unexpected update source")
