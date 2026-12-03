@@ -14,3 +14,22 @@
 - Optional universal remote for supported, explicitly selected Home Assistant TV/streamer entities; verify integration and device capabilities first. Exclude the private-bedroom Google Nest Hub and private-room devices by default.
 - UK TV Licence required for live television and BBC iPlayer.
 - No new subscriptions or device configuration changes without user approval. This roadmap records planned work, not released features.
+
+
+## Edition 16 — HomeHub 2.0 Atelier (published)
+- New light and dark design, six section navigation, responsive bottom navigation on phones, configurable widget visibility and order.
+- Family profiles and calendar colours/filtering, local noticeboard and recurring tasks; existing calendar integration retained.
+- Room labels for explicitly enabled lights and plugs; opt-in existing Home Assistant scene shortcuts with confirmation.
+- Structured recipes, serving-size scaling for numeric ingredients, ingredient checklist, guided cooking, timers and shopping list integration.
+- Ambient idle display, day/night presentation, session photos and persistent Spotify controls when playback information is available.
+- Existing Home Assistant connection, media centre and update mechanism retained. Edition 15 remains available in Git history (6bd4e0c3260090fee90bbb4fca0fa540541cffb1).
+- Validated JavaScript syntax and mock rendering of 18 screens, month view, recipe scaling, timer suggestions, widget visibility and ambient content. Real browser layout, live hardware and playback still need user testing.
+
+## Remaining improvements (not released)
+- Secure long-lived reconnection and Windows startup/kiosk setup; avoid persisting privileged access credentials insecurely.
+- Server-side shared family profiles, tasks, recipes and notices, with genuine access controls for private calendars and room devices. Local browser storage is not cross-device sync or authentication.
+- Targeted notification-only Google Nest Hub integration and configurable announcement quiet hours; no private room broadcasts by default.
+- Optional energy, traffic, local information and home maintenance integrations based on available data; no fabricated metrics.
+- Full in-app EPG and additional licensed broadcaster playback subject to provider compatibility; separate Windows TV prototype remains experimental.
+- Widget resizing, accessibility, real-device visual QA and incremental rendering improvements.
+- A proper PIN/admin access boundary requires a suitable authenticated backend; no cosmetic PIN claimed as security.
