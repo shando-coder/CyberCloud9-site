@@ -5,11 +5,12 @@
 - Google Nest Hub in a private bedroom: notification-only; excluded from jukebox, dashboard casting, routine household reminders, kitchen timers and group broadcasts by default. No automatic playback or screen takeover. Explicit opt-in to messages, configurable quiet hours and conservative notification volume; test the supported notification method before enabling it.
 - Keep device identifiers, credentials and household-specific configuration local to Home Assistant, not in this repository.
 
-## Proposed — Integrated TV experience
-- Replace the existing external-link-only TV page with a coherent media centre.
-- Preferred investigation: in-page live TV player, channel guide and favourites from a legitimate local tuner/media server (e.g. DVB-T2 network tuner with Jellyfin or TVHeadend), with fullscreen and mini-player where browser support permits.
-- Separate optional remote control for supported Home Assistant TV/streamer entities (device selection, power, navigation, volume, app launch, playback). Do not target private-room devices by default.
-- Provider apps requiring their own player, authentication or DRM remain on supported provider devices; do not bypass access controls or embed unsupported streams.
-- Pending confirmation: whether viewing on the kitchen touchscreen or controlling existing televisions is the priority, aerial availability and local media server hardware. No hardware purchases or live configuration changes authorised.
-
-These are recorded requirements, not released features or automatic scheduled work.
+## Planned — Integrated TV experience (software only)
+- User-approved constraint: no new hardware, tuners, aerials, or other devices. Use existing NUC, kitchen touchscreen and home-network media devices.
+- Replace external-link-only TV page with an in-page media centre: a prominent 16:9 player, favourites, channel selection, fullscreen, and picture-in-picture where supported.
+- Investigate legitimate broadcaster-provided embeddable live streams (including official YouTube live feeds) and optionally user-authorised internet TV sources. Validate playback and embed permissions from HomeHub's local HTTP origin; show an explicit fallback if unsupported. No unofficial playlists, scraping protected streams, DRM bypass or promise of all UK terrestrial channels in one embedded player.
+- Investigate an integrated programme guide from a permitted data source, with Scotland/STV region and clear indication of which channels play inside HomeHub versus launch their official player.
+- Where provider players cannot be embedded (BBC iPlayer, STV Player, Channel 4, 5, Netflix etc.), retain official supported playback. Prefer a dedicated app/window on the existing Windows touchscreen or launch the provider app on an explicitly selected existing Roku/Fire TV, not uncontrolled new browser tabs.
+- Optional universal remote for supported, explicitly selected Home Assistant TV/streamer entities; verify integration and device capabilities first. Exclude the private-bedroom Google Nest Hub and private-room devices by default.
+- UK TV Licence required for live television and BBC iPlayer.
+- No new subscriptions or device configuration changes without user approval. This roadmap records planned work, not released features.
