@@ -270,7 +270,97 @@ body{font-size:16px;letter-spacing:0}button,input,select,textarea{font:inherit}t
  .home-screen .home-meal strong{font-size:25px}
 }
 
-</style></head><body class="light"><div class="app"><aside class="rail" id="rail"></aside><main class="main"><header class="header"><div class="clock-block"><div class="time" id="clock"></div><div class="eyebrow" id="date"></div></div><div id="home-header-weather"></div><div class="head-right"><div><div class="brand-text">HomeHub<span style="color:var(--accent)">.</span></div><div class="status" id="connection"></div></div><button class="icon" onclick="toggleTheme()" aria-label="Change theme" title="Change theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button><button class="icon" onclick="ambient()" aria-label="Ambient display" title="Ambient display"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></button></div></header><section id="media-dock" class="media-dock hidden" aria-label="Media player"><div id="media-frame"></div><div id="media-controls"></div></section><nav id="hh-sub" class="hh-sub" aria-label="Section navigation"></nav><section id="view"></section><section id="hh-player" class="hh-player hidden"></section><footer class="footer"><span>HomeHub · Kitchen edition 22</span><span id="foot">Private home control centre</span></footer></main></div><div class="ambient hidden" id="ambient" tabindex="0" role="button" aria-label="Return to HomeHub" onclick="closeAmbient()"><div class="time" id="ambient-clock"></div><p id="ambient-date"></p><div id="hh-ambient-info"></div><p class="muted">Tap to return to HomeHub</p></div><div class="toast hidden" id="toast" role="status"></div><input type="file" accept="image/*" multiple id="photos" hidden onchange="loadPhotos(this.files)"><script>
+
+/* Edition 23 — Harbour: a richer high-contrast kitchen palette. */
+.light{--bg:#e3e9e8;--panel:#fffcf6;--sub:#e0e8eb;--text:#182c3b;--muted:#4d626c;--accent:#175b77;--onaccent:#fff;--line:#c7d5d8;--amber:#a34a20;--rail:#153444;--focus:#17799b;--good:#17714f;--shadow:0 4px 16px #1534440e}
+.light .rail{background:#153444;border-color:#214757;color:#e5f1f2}
+.light .rail .nav{color:#d4e4e8}
+.light .rail .nav.active{background:#2b6476;color:#fff;box-shadow:inset 0 0 0 1px #4d8191}
+.light .hh-brand{background:#e3b67e;color:#183745}
+.light .home-screen .header{border-color:#b6c9cf}
+.light .home-screen .header .clock-block .time{color:#153444}
+.light .home-current-weather strong{color:#175b77}
+.light .home-screen .home-music{background:#f4f8fa;border-color:#b8ccd5}
+.light .home-screen .home-tv{background:#173b50;color:#f8fafb;border-color:#173b50}
+.light .home-screen .home-tv .home-card-heading button,.light .home-screen .home-tv .home-card-heading svg{color:#b5dbe5}
+.light .home-screen .home-tv .home-tv-status{background:#244d63;color:#fff}
+.light .home-screen .home-tv .home-tv-status small{color:#c5dce5}
+.light .home-screen .home-tv .home-tv-links button{background:#315c72;color:#fff}
+.light .home-screen .home-tv .home-tv-links .primary{background:#e9bc80;color:#213847}
+.light .home-screen .home-widget-heat{background:#fff0e2;border-color:#e7c6ad}
+.light .home-screen .home-widget-heat .home-setpoint button{background:#f1d9c7;color:#713a20}
+.light .home-screen .home-widget-heat .home-heat>div:first-child strong{color:#753b25}
+.light .home-screen .home-widget-weather{background:#eaf3f8;border-color:#bfd3df}
+.light .home-screen .home-widget-weather .home-weather-days strong{color:#194f6c}
+.light .home-screen .home-widget-agenda .event-date{background:#e2ecf1;color:#214c66}
+.light .home-screen .home-shortcuts button:not(.ghost){background:#d1e0e3;color:#193c50}
+.light .home-screen .home-widget-bins .bin-date.soon{color:#17664a}
+@media(max-width:720px){.light .rail{background:#153444;border-color:#214757}}
+/* The desktop Home screen has a viewport-sized shell. The shortcuts and footer
+   sit outside the scrollable widget area, so neither can disappear below the screen.
+   The rest of the application and smaller displays keep their original scrolling. */
+@media(min-width:1100px) and (min-height:700px){
+ .home-screen .app{height:100dvh;min-height:0;overflow:hidden}
+ .home-screen .main{height:100dvh;min-height:0;max-height:100dvh;display:flex;flex-direction:column;align-self:stretch;overflow:hidden;padding:clamp(10px,1.4vh,18px) clamp(16px,1.6vw,28px) 10px}
+ .home-screen .header{flex:0 0 auto;margin:0 0 10px;padding-bottom:10px;gap:12px}
+ .home-screen .time{font-size:clamp(44px,5.9vh,72px)}
+ .home-screen .header .eyebrow{font-size:16px;margin-top:4px}
+ .home-screen .home-current-weather strong{font-size:clamp(36px,5.2vh,58px)}
+ .home-screen .home-current-weather .wx-icon{width:clamp(48px,7vh,70px);height:clamp(48px,7vh,70px)}
+ .home-screen .home-current-weather small{font-size:15px}
+ .home-screen #view{display:flex;flex:1 1 0;min-height:0;min-width:0;overflow:hidden}
+ .home-screen .home-dashboard{display:flex;flex-direction:column;flex:1 1 0;min-height:0;gap:10px}
+ .home-screen .home-entertainment{flex:0 0 auto;min-height:0;gap:10px}
+ .home-screen .home-entertainment>.card,.home-screen .home-widget{display:flex;flex-direction:column;padding:clamp(9px,1.25vh,16px) clamp(13px,1.35vw,23px);min-height:0}
+ .home-screen .home-card-heading{margin-bottom:4px;flex:0 0 auto}
+ .home-screen .home-card-heading h2{font-size:clamp(18px,2.35vh,25px)}
+ .home-screen .home-card-heading button{min-height:36px}
+ .home-screen .home-now .art{width:clamp(60px,8.5vh,96px)}
+ .home-screen .home-now-text strong,.home-screen .home-tv-status strong{font-size:clamp(20px,2.55vh,28px)}
+ .home-screen .home-now-text small,.home-screen .home-tv-status small{font-size:14px}
+ .home-screen .home-play-controls{margin-top:7px;gap:8px}
+ .home-screen .home-play-controls>button{width:clamp(48px,5.6vh,60px);height:clamp(48px,5.6vh,60px);min-height:48px}
+ .home-screen .home-play-controls>button.primary{width:clamp(56px,6.5vh,68px);height:clamp(50px,6vh,64px)}
+ .home-screen .home-volume button,.home-screen .home-setpoint button{width:48px;height:48px;min-height:48px}
+ .home-screen .home-tv-status{padding:9px 13px}
+ .home-screen .home-tv-links{margin-top:7px;gap:7px}
+ .home-screen .home-tv-links button{min-height:48px;font-size:15px}
+ .home-screen .home-widgets{flex:1 1 0;min-height:0;grid-auto-rows:minmax(142px,1fr);gap:10px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;align-content:stretch}
+ .home-screen .home-widget{overflow:auto;scrollbar-width:thin}
+ .home-screen .home-widget-content{flex:1 1 0;min-height:0;justify-content:center}
+ .home-screen .home-widget-agenda .home-widget-content{flex:1 0 auto;justify-content:flex-start}
+ .home-screen .home-widget-agenda .event{flex:0 0 auto;padding:3px 0 3px 8px}
+ .home-screen .home-widget .event-date{padding:3px}
+ .home-screen .home-widget .event-date b{font-size:21px}
+ .home-screen .home-widget .event strong,.home-screen .home-widget .bin-text strong{font-size:16px}
+ .home-screen .home-widget .event small,.home-screen .home-widget .bin-date small{font-size:12px}
+ .home-screen .home-widget .bin-row{flex:0 0 auto;padding:5px 0}
+ .home-screen .home-widget .bin-visual svg{width:32px;height:40px}
+ .home-screen .home-widget .bin-date b{font-size:15px}
+ .home-screen .home-heat{min-height:0}
+ .home-screen .home-heat>div:first-child strong{font-size:clamp(38px,5.5vh,65px)}
+ .home-screen .home-setpoint strong{font-size:clamp(29px,4.1vh,48px)}
+ .home-screen .home-heat small{font-size:14px}
+ .home-screen .home-weather-days{gap:5px}
+ .home-screen .home-weather-days .wx-icon{width:38px;height:35px}
+ .home-screen .home-weather-days strong{font-size:21px}
+ .home-screen .home-weather-days small{font-size:12px}
+ .home-screen .home-shortcuts{flex:0 0 auto;flex-wrap:nowrap;gap:8px}
+ .home-screen .home-shortcuts button{min-width:0;flex:1 1 0;min-height:48px;padding:7px 5px;font-size:14px}
+ .home-screen .footer{flex:0 0 auto;margin-top:7px;font-size:11px}
+}
+@media(min-width:1100px) and (min-height:700px) and (max-height:849px){
+ .home-screen .home-entertainment>.card,.home-screen .home-widget{padding:8px 12px}
+ .home-screen .home-card-heading button{min-height:32px}
+ .home-screen .home-widget .event-date b{font-size:19px}
+ .home-screen .home-widget .event strong,.home-screen .home-widget .bin-text strong{font-size:15px}
+ .home-screen .home-widgets{grid-auto-rows:minmax(125px,1fr)}
+ .home-screen .home-weather-days .wx-icon{height:27px}
+ .home-screen .home-weather-days strong{font-size:18px}
+ .home-screen .home-shortcuts button{min-height:46px}
+}
+
+</style></head><body class="light"><div class="app"><aside class="rail" id="rail"></aside><main class="main"><header class="header"><div class="clock-block"><div class="time" id="clock"></div><div class="eyebrow" id="date"></div></div><div id="home-header-weather"></div><div class="head-right"><div><div class="brand-text">HomeHub<span style="color:var(--accent)">.</span></div><div class="status" id="connection"></div></div><button class="icon" onclick="toggleTheme()" aria-label="Change theme" title="Change theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg></button><button class="icon" onclick="ambient()" aria-label="Ambient display" title="Ambient display"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></button></div></header><section id="media-dock" class="media-dock hidden" aria-label="Media player"><div id="media-frame"></div><div id="media-controls"></div></section><nav id="hh-sub" class="hh-sub" aria-label="Section navigation"></nav><section id="view"></section><section id="hh-player" class="hh-player hidden"></section><footer class="footer"><span>HomeHub · Kitchen edition 23</span><span id="foot">Private home control centre</span></footer></main></div><div class="ambient hidden" id="ambient" tabindex="0" role="button" aria-label="Return to HomeHub" onclick="closeAmbient()"><div class="time" id="ambient-clock"></div><p id="ambient-date"></p><div id="hh-ambient-info"></div><p class="muted">Tap to return to HomeHub</p></div><div class="toast hidden" id="toast" role="status"></div><input type="file" accept="image/*" multiple id="photos" hidden onchange="loadPhotos(this.files)"><script>
 'use strict';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store=(k,v)=>{try{localStorage.setItem('homehub3-'+k,JSON.stringify(v))}catch{}},read=(k,d)=>{try{return JSON.parse(localStorage.getItem('homehub3-'+k))??d}catch{return d}};
@@ -495,7 +585,7 @@ function setMap(k,v){if(k==='music'){speakerRevision++;speakerLoading=false;disc
 function selection(key,d){let list=states.filter(e=>d.includes(domain(e))&&(key!=='devices'||(config.devices||[]).includes(e.entity_id)||!(/do.not.disturb|shuffle|repeat|alarm|notification|update|restart|reboot/i.test(name(e)+' '+e.entity_id))));if(key==='devices')list.sort((a,b)=>roomFor(a).localeCompare(roomFor(b))||name(a).localeCompare(name(b)));return list.map(e=>`<label class="tile"><input type="checkbox" ${key==='calendars'?(!config.calendars||config.calendars.includes(e.entity_id)?'checked':''):(config[key]||[]).includes(e.entity_id)?'checked':''} onchange="pick('${key}','${esc(e.entity_id)}',this.checked)"><span class="grow">${esc(name(e))}<small>${key==='devices'?esc(roomFor(e)):esc(e.entity_id)}</small></span></label>`).join('')||unavailable('No entities found.')}
 function pick(k,id,checked){settingsDirty=true;let arr=config[k]??(k==='calendars'?selectEntities('calendar').map(e=>e.entity_id):[]);config[k]=checked?[...new Set([...arr,id])]:arr.filter(v=>v!==id);store('config',config);sync(true)}
 let updateFeedback='',updateBusy=false,updateAvailable=false,updateBackup=false;
-function updatePanel(){return `<article class="card span2 stack">${head('HomeHub updates')}<small>Installed edition 22 · Updates are downloaded locally from your approved GitHub repository.</small><div class="update-row"><button onclick="homeUpdate('check')" ${updateBusy?'disabled':''}>Check for updates</button><button class="primary" onclick="homeUpdate('install')" ${updateBusy||!updateAvailable?'disabled':''}>Install update</button><button onclick="homeUpdate('rollback')" ${updateBusy||!updateBackup?'disabled':''}>Restore previous version</button></div><div class="update-info" role="status">${esc(updateFeedback||'Use Check for updates after the local updater has been configured. Administrator sign-in may be required.')}</div><small>Updates replace only HomeHub’s HTML file, not your Home Assistant integrations or automations.</small></article>`}
+function updatePanel(){return `<article class="card span2 stack">${head('HomeHub updates')}<small>Installed edition 23 · Updates are downloaded locally from your approved GitHub repository.</small><div class="update-row"><button onclick="homeUpdate('check')" ${updateBusy?'disabled':''}>Check for updates</button><button class="primary" onclick="homeUpdate('install')" ${updateBusy||!updateAvailable?'disabled':''}>Install update</button><button onclick="homeUpdate('rollback')" ${updateBusy||!updateBackup?'disabled':''}>Restore previous version</button></div><div class="update-info" role="status">${esc(updateFeedback||'Use Check for updates after the local updater has been configured. Administrator sign-in may be required.')}</div><small>Updates replace only HomeHub’s HTML file, not your Home Assistant integrations or automations.</small></article>`}
 async function homeUpdate(action){if(updateBusy||mode!=='live'||!online){toast('Connect HomeHub first.');return}if(!['check','install','rollback'].includes(action))return;if(action!=='check'&&!confirm(action==='install'?'Install the latest HomeHub edition?':'Restore the previous HomeHub edition?'))return;updateBusy=true;updateFeedback='Working…';render();try{let r=await service('shell_command','homehub_'+action,{},true),out=r.service_response;if(!out||out.returncode!==0)throw Error(out?.stderr||'Local updater did not return a successful response.');let result=JSON.parse(out.stdout);updateFeedback=result.message;updateAvailable=!!result.available;updateBackup=!!result.backup;if(action!=='check'){updateFeedback+=' Refreshing HomeHub…';setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()),1200)}}catch(e){updateFeedback='Update unavailable: '+e.message+'. Check that the local updater is installed and you are authorised.'}finally{updateBusy=false;if(page==='Settings')render()}}
 function settings(){return `<div class="layout"><article class="card span2 stack">${head('Connection')}<div class="notice">${canConnect?'HomeHub uses your existing Home Assistant login on this local server. No credentials are embedded in the front end.':'This file is running as a preview. Install it on your Home Assistant NUC to enable real controls.'}</div><div class="flex"><button class="primary" onclick="login()" ${canConnect?'':'disabled'}>${auth?'Sign in again':'Connect to HomeHub'}</button><button onclick="logout()">${auth?'Disconnect / demo':'Demo mode'}</button><button onclick="sync(true)">Refresh</button></div><small>For the kitchen screen use a dedicated non-admin Home Assistant account. Keep access on your trusted network; HTTPS is preferable. Normal login is limited to this browser tab. Remembered login is optional for a dedicated trusted display.</small>${rememberPanel()}${mode==='live'&&online?`${selectSetting('climate','Nest thermostat','climate')}${selectSetting('humidity','Humidity sensor (optional)','sensor')}${selectSetting('weather','Weather','weather')}${selectSetting('music','Spotify player','media_player')}<small>${plusRegistryKnown?plusIds.size+' SpotifyPlus account(s) detected. Select your Family account labelled SpotifyPlus.':'SpotifyPlus integration detection unavailable; verify your account in Home Assistant.'}</small>${selectSetting('todo','Shopping list','todo')}`:''}</article><article class="card stack">${head('Display')}<button onclick="toggleTheme()">Switch light / dark</button><button onclick="ambient()">Ambient clock</button><button onclick="$('photos').click()">Choose photos for this session</button><button onclick="fullscreen()">Toggle fullscreen</button><small>Photo files remain on this device; select again after closing the page.</small></article>${mode==='live'&&online?`<article class="card span2 stack">${head('Calendars & bin collections')}${selection('calendars',['calendar'])}<small>Calendar entries with bin, recycling, waste, collection or Ayrshire in the title or calendar name appear in Bin collections.</small></article><article class="card stack">${head('Safe device shortcuts')}${selection('devices',['switch','light'])}<small>Only explicitly selected devices appear in controls. Choose lights and safe household plugs, not critical equipment.</small></article>`:''}${updatePanel()}</div>`}
 function fullscreen(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast('Fullscreen not supported'))}catch{toast('Use F11 for fullscreen')}}
