@@ -23,5 +23,3 @@ https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:cbeebies_h
 https://vs-hls-pushb-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_parliament/iptv_hd_abr_v1.m3u8
 #EXTINF:-1 tvg-id="DWEnglish.de" group-title="International",DW English
 https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8
-#EXTINF:-1 tvg-id="STV.uk" group-title="UK terrestrial",STV
-https://csm-e-stv-eb.tls1.yospace.com/csm/live/139900483.m3u8
