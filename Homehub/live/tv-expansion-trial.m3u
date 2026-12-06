@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="Blaze.uk" group-title="UK trial channels",BLAZE
+https://live.blaze.tv/live7/blaze/bitrate1.isml/live.m3u8
+#EXTINF:-1 tvg-id="TrueCrime.uk@FAST" group-title="UK trial channels",TRUE CRIME UK (streaming)
+https://b6cca454.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9UcnVlQ3JpbWVVS2Zyb21DQlNSZWFsaXR5X0hMUw/playlist.m3u8
+#EXTINF:-1 tvg-id="Pop.uk@FAST" group-title="UK trial channels",POP (streaming)
+https://amg01753-narrativeentert-popkids-lggb-xyy5k.amagi.tv/ts-eu-w1-n2/playlist/amg01753-narrativeentert-popkids-lggb/playlist.m3u8
+#EXTINF:-1 tvg-id="S4C.uk" group-title="UK trial channels",S4C
+https://live-uk.s4c-cdn.co.uk/out/v1/a0134f1fd5a2461b9422b574566d4442/live_uk.m3u8
