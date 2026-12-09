@@ -1,8 +1,8 @@
 // Mission 1 uses the same stored decisions as the original help-desk activities.
 const harbourStops=['Help desk','Crew checks','Crew chat','Ticket collection'];
 const shiftNotes=[
-  'Isla can take her ticket photo down and ask the box office about replacing the exposed code. Maya keeps her password private because the sender could use it to open her tickets. The organiser needs Rory’s number to change his shift. Visitors just need the gate time. While the website is down, people cannot buy tickets or check stage times and may lose confidence in Clydebeat.',
-  'The organiser can now take three useful actions: give volunteers their own sign-ins, restrict the contact sheet and arrange the tablet update. Each action addresses a different weakness.',
+  'Isla can take her ticket photo down and ask the box office about replacing the exposed code. Maya was right to check first. She keeps her password private because the sender could use it to open her tickets. The organiser needs Rory’s number to change his shift. Visitors just need the gate time. While the website is down, people cannot buy tickets or check stage times and may lose confidence in Clydebeat.',
+  'Leila shares your findings with the organiser. Together, they can give volunteers their own sign-ins, restrict the contact sheet and arrange the tablet update. Each action addresses a different weakness.',
   'Mairi’s booking stays as she left it. The supervising adult can secure the session without anyone making a test change. A friend’s suggestion cannot give you permission to use someone else’s account.',
   'The ticket desk supervisor closes the open session before the next visitor uses the desk. You helped the visitor without taking a photo of their private details.'
 ];
@@ -11,12 +11,12 @@ function volunteerContactList(){
     <div class="rota-heading"><strong>Clydebeat crew</strong><small>Opening day · Shift contacts</small></div>
     <ul>
       <li><span class="rota-initials" aria-hidden="true">RK</span><div><strong>Rory Kerr</strong><small>Harbour Gate</small><span>07700 900126</span></div></li>
-      <li><span class="rota-initials" aria-hidden="true">LG</span><div><strong>Leila Grant</strong><small>Box office</small><span>07700 900182</span></div></li>
+      <li><span class="rota-initials" aria-hidden="true">LG</span><div><strong>Leila Grant</strong><small>Ticket scanner team</small><span>07700 900182</span></div></li>
     </ul>
   </section>`;
 }
 function shiftEvidence(index){
-  if(index===0)return '<clydebeat-gate></clydebeat-gate><aside class="desk-evidence"><h3>Morning handover</h3><p>The crew also needs help with an unexpected password request, a volunteer list and the booking website. Open each note, then make your recommendations below.</p><div class="handover-grid">'+
+  if(index===0)return '<clydebeat-gate></clydebeat-gate><aside class="desk-evidence"><h3>Morning crew notes</h3><p>The crew also needs help with an unexpected password request, a volunteer list and the booking website. Open each note, then make your recommendations below.</p><div class="handover-grid">'+
     `<details class="handover"><summary>Password request<small>Box office · Email shown by Maya</small></summary>
       <article aria-label="Email received by Maya" style="margin:.75rem;padding:1rem;background:#fff;color:#28203e;border:1px solid #cbc7d7;border-radius:.6rem;overflow-wrap:anywhere">
         <div style="color:#57456e;font-weight:bold">✉ &nbsp; Maya’s inbox</div>
@@ -26,7 +26,7 @@ function shiftEvidence(index){
         <p>Hi Maya,</p><p>We’re checking tickets before the festival opens. Please reply with your Clydebeat account password so we can keep your booking active.</p>
         <p>Thanks,<br>Clydebeat Box Office</p>
       </article>
-      <p><strong>Help desk note</strong><br>Maya showed us this email before replying. We didn’t send it. What is the sender trying to get, and what should Maya do?</p>
+      <p><strong>Help desk note</strong><br>Maya did the right thing by checking with us before replying. We didn’t send it. What is the sender trying to get, and what should Maya do?</p>
     </details>`+
     '<details class="handover"><summary>Volunteer contact list<small>Festival organiser · Opening day</small></summary>'+volunteerContactList()+'<p><strong>Organiser’s note</strong><br>“If the Harbour Gate opens early, I need to ring Rory to change his shift. Who else needs to see his mobile number?”</p></details>'+
     `<details class="handover"><summary>Ticket booking site<small>Box office · Visitor’s screen</small></summary>
@@ -49,7 +49,7 @@ class ClydebeatGate extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `<section class="desk-evidence" aria-label="Gate scanner activity">
       <h3>I posted my ticket. What now?</h3>
-      <p>Isla tells the box office, “I was so excited I got a Clydebeat ticket that I posted it on Instagram. My friend just pointed out you can see the QR code. Could someone else get in with it?”</p><p>The gate supervisor gives you a practice ticket and a screenshot with the same code. Try scanning both. Use what happens to advise Isla.</p>
+      <p>Isla tells the box office, “I was so excited I got a Clydebeat ticket that I posted it on Instagram. My friend just pointed out you can see the QR code. Could someone else get in with it?”</p><p>Leila looks after the ticket scanners. She says, “Each ticket code works once. Let’s test what happens if someone copies it.” She gives you a practice ticket and a screenshot with the same code. Try both, then help Isla decide what to do.</p>
       <p><strong>Before you scan:</strong> If the screenshot is scanned first, what do you think Isla will see when she scans her ticket? Make your prediction, then try it.</p>
       <div class="gate-phone" data-state="ready">
         <div class="gate-sensor" aria-hidden="true"></div>
