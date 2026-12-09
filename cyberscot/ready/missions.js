@@ -4,18 +4,18 @@ const question=(prompt,options,answer,hint)=>({prompt,options,answer,hint});
 const q=question;
 const missions=[
  {id:'community',number:1,title:'Port Clyde Goes Online',badge:'Community Signal',intro:'Join Leila, who looks after the festival’s ticket scanners, and help the crew get ready for opening day. First, Isla has posted her ticket on Instagram with the QR code showing. Help the box office work out what she should do now. Later, you’ll check how staff protect volunteer details and visitors’ bookings.',lessons:'2–3',steps:[
- {title:'Spot What Matters',time:15,brief:'Start with Isla’s question at the box office. Then open each morning crew note and answer the question with the same label.',source:'Festival help desk · morning crew',evidence:'Maya has received a message asking for her booking password. The organiser uses a private list to contact volunteers. Visitors use the festival website to buy tickets.',questions:[
+ {title:'Spot What Matters',time:15,brief:'Help the box office protect tickets, passwords and private details. First try the ticket scanner and advise Isla. Then read the three crew notes and choose one answer for each matching question.',source:'Festival help desk · morning crew',evidence:'Maya has received a message asking for her booking password. The organiser uses a private list to contact volunteers. Visitors use the festival website to buy tickets.',questions:[
  q("Password request · Maya has already shown the email to the real box office. What should staff explain to her?",["The sender wants your password so they can sign in as you and open your tickets. Keep it private and leave the email unanswered.","The sender wants to check you own the ticket. Reply with your password, then change it before opening day.","The sender might be staff. Reply and ask them to confirm their name before sending your password."],0,"Read what the email asks Maya to send. The real box office says it never sent this request."),
  q("Volunteer contact list · Harbour Gate is opening early. Who needs Rory’s mobile number to tell him his shift has changed?",["Everyone arriving early, so visitors can ring Rory for gate updates.","The organiser arranging the shift. Visitors only need to know the new opening time.","Everyone in the festival chat, so someone can pass the message on."],1,"Look at Rory’s entry. Who has the job of contacting him, and what information would help visitors plan their arrival?"),
  q("Ticket booking site · Two visitors see “Our website is down”. What should the box office tell the organiser?",["One visitor cannot buy a ticket and the other cannot check stage times. If this continues, they may lose confidence in the festival.","Tickets are unavailable, but visitors can still check stage times on the same website.","The festival has been cancelled. Both visitors should change their plans."],0,"Read the line under the error message. Which two things are unavailable, and what might that mean for visitors?")]},
- {title:'Spot the Risk',time:25,brief:'Read each crew note. What could happen? Use the clues to choose your answer.',source:'Crew checklist · three open issues',evidence:'A. Three volunteers share a booking login. B. A public crew sheet includes mobile numbers. C. A iPad has skipped an update that fixes a known fault.',questions:[
+ {title:'Spot the Risk',time:25,brief:'Investigate three separate problems: a shared login, a public contact list and an iPad waiting for an update. Read each note and choose what the evidence tells you. Each question is directly below its note.',source:'Crew checklist · three open issues',evidence:'A. Three volunteers share a booking login. B. A public crew sheet includes mobile numbers. C. An iPad has skipped an update that fixes a known fault.',questions:[
  q("Booking desk · The log says “crew” changed a booking. What can the organiser tell from that entry?",["All three volunteers changed the booking together.","The volunteer who last used the iPad made the change.","The shared account was used. The entry alone cannot tell which volunteer used it."],2,"All three volunteers sign in with the same name. What name would appear for each one?"),
  q("Contact sheet · A visitor opens the forwarded link and sees Leila’s number. What changes when the organiser chooses “Named crew members only”?",["The same link now refuses the visitor access. They might still have a copy of the number.","The link disappears from the visitors’ chat as soon as the setting changes.","The link keeps working for that visitor because they opened it once before."],0,"Open the same link as a visitor after changing the setting. Think about what the visitor might already have saved."),
  q("Gate iPad · The screen says “Update pending”. What should you tell the gate supervisor?",["Someone has already used the fault to get into the iPad.","The fix is still waiting to be installed, so the known fault could still affect the iPad.","Seeing the update on screen means the fault has already been fixed."],1,"Pending means waiting. What does that tell you about the fix?")]},
- {title:'Check Before You Act',time:20,brief:'Use Stop, Check, Choose, Tell. Pause before acting, check what you know, choose something you have permission to do and tell the right person.',source:'Crew chat · Euan to you',evidence:'“Mairi used the festival’s ticket collection iPad and walked away without signing out. Can you try changing her booking to see if the account is safe? We can change it back.”',questions:[
+ {title:'Check Before You Act',time:20,brief:'Euan wants you to change someone else’s booking as a test. Read his message, then answer two questions: do you have permission, and what should you say back? Use the decision card if you need help.',source:'Crew chat · Euan to you',evidence:'“Mairi used the festival’s ticket collection iPad and walked away without signing out. Can you try changing her booking to see if the account is safe? We can change it back.”',questions:[
  q("Crew chat · Euan wants you to test a change to Mairi’s booking. Has anyone given you permission?",["Yes. Euan has promised you can undo it.","No. Mairi left the iPad signed in, but she hasn’t agreed to any changes.","Yes. Anyone at the ticket desk can use a booking left on screen."],1,"Read Euan’s message again. Whose booking is it, and who is asking you to change it?"),
  q("Crew chat · What should you say back to Euan?",["“I’ll make one small change and put it back straight away.”","“I’ll take a photo first so we can put the details back.”","“Let’s leave Mairi’s booking alone and tell the ticket desk supervisor it’s still open.”"],2,"Who can secure the open booking without you testing it?")]},
- {title:'Keep Bookings Private',time:20,brief:'Use the four-step process on a fresh case. Decide what to protect and who can help.',source:'Festival ticket collection · shared iPad',evidence:'Callum’s booking is still on screen with his name and home address. Euan asks for a photo.',questions:[
+ {title:'Keep Bookings Private',time:20,brief:'Callum has left his booking open on a shared iPad. Euan wants a photo. Read the booking, then answer two questions: what private information would the photo reveal, and what should you do next?',source:'Festival ticket collection · shared iPad',evidence:'Callum’s booking is still on screen with his name and home address. Euan asks for a photo.',questions:[
  q("Ticket collection · What private detail could Euan learn from a photo of Callum’s screen?",["Which gate a volunteer is working at.","Where Callum lives.","The password Callum uses for his booking."],1,"Read the fields on Callum’s booking. Which one tells someone where to find him?"),
  q("Ticket collection · Euan asks you to send the photo. What should you do next?",["Keep the screen out of the chat and quietly tell the ticket desk supervisor so they can close Callum’s booking.","Send the photo to Euan privately and ask him to delete it afterwards.","Edit Callum’s address before taking the photo so his real address is hidden."],0,"How could you protect Callum’s details without copying them or changing his booking?")]}
  ]},
@@ -54,3 +54,28 @@ const missions=[
 ];
 
 if(typeof module!=='undefined')module.exports=missions;
+
+// Explanations for the ten Mission 1 practice decisions, in authored question order.
+const communityFeedback = [
+  [
+    'The password could let the sender sign in as Maya. The real box office has confirmed it did not send the request, so she should keep her password private and not reply.',
+    'The organiser needs Rory’s number to contact him about his shift. Visitors need the opening time, not his private number.',
+    'The error says ticket sales and festival information are unavailable. Both visitors are affected. An outage does not prove the festival is cancelled.'
+  ],
+  [
+    'The log identifies the shared account, not the person using it. Any of the three volunteers could have used that login.',
+    'Restricting access blocks the visitor from reopening the list. It cannot remove a number they have already copied or a link from their chat.',
+    'Pending means the update has not been installed. The fault may still be present, but this does not prove anyone has used it.'
+  ],
+  [
+    'An open session is not permission. Euan’s suggestion and promise to undo a change do not authorise you to change Mairi’s booking.',
+    'Leaving the booking alone avoids an unauthorised change. The ticket desk supervisor can secure the open session.'
+  ],
+  [
+    'The home address tells someone where Callum lives. His password and a volunteer’s gate assignment are not shown on this booking.',
+    'A photo would create another copy of Callum’s private details. Tell the supervisor quietly so they can secure the booking, without photographing or editing it.'
+  ]
+];
+missions[0].steps.forEach((step, si) => step.questions.forEach((question, qi) => {
+  question.explanation = communityFeedback[si][qi];
+}));

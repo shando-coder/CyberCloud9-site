@@ -98,3 +98,5 @@ clydebeat-gate [hidden] {display: none}
 .job-and-answer{margin:1.5rem 0;padding:1.25rem;border:2px solid #d8d2e6;border-radius:12px;background:#fff}
 .job-and-answer fieldset{margin-bottom:0}
 .crew-job{margin-bottom:1rem}
+
+.answer-feedback{padding:.8rem 1rem;border-left:4px solid;margin:.75rem 0;line-height:1.6}.answer-feedback:empty{display:none}.answer-feedback.correct{background:#edf8f0;color:#184b2e;border-color:#287545}.answer-feedback.retry{background:#fff6e5;color:#633f0d;border-color:#a76b13}#decision-summary:focus{outline:3px solid #704a99;outline-offset:4px}

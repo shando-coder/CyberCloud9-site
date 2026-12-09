@@ -84,8 +84,8 @@ class ClydebeatGate extends HTMLElement {
     for (const choice of advice.querySelectorAll('button')) {
       choice.onclick = () => {
         reply.textContent = choice.dataset.choice === 'text'
-          ? 'Isla removes the post. The box office can check her booking and help her replace the exposed code if needed. Next time she can share her excitement without showing her ticket.'
-          : 'Taking the post down stops more people seeing it there. Someone may already have saved a screenshot. Who can help Isla with the exposed code? Try again.';
+          ? 'Correct. Isla removes the post. The box office can check her booking and help her replace the exposed code if needed. Next time she can share her excitement without showing her ticket.'
+          : 'Not quite — try again. Taking the post down stops more people seeing it there. Someone may already have saved a screenshot. Who can help Isla with the exposed code? Try again.';
       };
     }
     let scans = 0;

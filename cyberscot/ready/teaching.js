@@ -53,7 +53,7 @@ function teachingPanel(missionId, stepIndex) {
 const activityInstructions = {
   "community": [
     [
-      "Read Isla’s question. Scan both practice tickets using the two buttons. Then choose the advice you would give her.",
+      "Read Isla’s question. Scan both practice tickets using the two buttons. Then choose the advice you would give her. This is a practice example before the three questions below.",
       "Open each of the three crew notes below the scanner. Match each note to the question with the same name.",
       "Choose one answer for each of the three questions."
     ],
@@ -121,7 +121,7 @@ const activityInstructions = {
 function taskPanel(missionId, stepIndex) {
   return '<section class="task-start"><h3>Now try it</h3><ol>'+
     activityInstructions[missionId][stepIndex].map(instruction=>'<li>'+instruction+'</li>').join('')+
-    '</ol><p>When you have answered every question, select <strong>Check my decisions</strong>. Read the feedback. If a hint appears, change that answer and check again.</p></section>';
+    '</ol><p>Choose one answer per question. <strong>Correct</strong> or <strong>Not quite — try again</strong> appears below your choices with an explanation or hint. You can change your answers. When they are all correct, select <strong>Check my decisions</strong> to complete the step.</p></section>';
 }
 const lessonTakeaway = {
   vault: [
