@@ -50,9 +50,78 @@ function teachingPanel(missionId, stepIndex) {
     '<h4>'+title+'</h4><p>'+explanation+'</p>'+
     '<div class="worked-example"><h4>Example to read</h4><p>'+example+'</p></div></section>';
 }
+const activityInstructions = {
+  "community": [
+    [
+      "Read Isla’s question. Scan both practice tickets using the two buttons. Then choose the advice you would give her.",
+      "Open each of the three crew notes below the scanner. Match each note to the question with the same name.",
+      "Choose one answer for each of the three questions."
+    ],
+    [
+      "Read each of the three crew notes. Each question is directly below its note.",
+      "In the contact-list card, select “Open link as a visitor”. Change the setting to “Named crew members only”, then open the link again.",
+      "Choose one answer for each of the three questions."
+    ],
+    [
+      "Read Euan’s chat message below.",
+      "Open “Your decision card” to remind yourself of Stop, Check, Choose, Tell.",
+      "Choose one answer for each of the two questions."
+    ],
+    [
+      "Read the booking shown on the iPad and Euan’s request.",
+      "Look for the private information on the booking.",
+      "Choose one answer for each of the two questions."
+    ]
+  ],
+  "vault": [
+    [
+      "Read the message about Amina’s games account.",
+      "Open “Compare Amina’s two accounts” and check how her passwords are connected.",
+      "Choose one answer for each of the two questions."
+    ],
+    [
+      "Read Niamh’s account settings below.",
+      "Choose one option from each of the three menus. Watch the settings preview change.",
+      "Check the password, extra sign-in check and recovery email before submitting."
+    ],
+    [
+      "Read the message asking Amina for a code.",
+      "Open “Read the sign-in notification” and read what Amina says underneath.",
+      "Choose one answer for each question. The first asks what to do before sharing a code. The second asks what to do if it has already been shared."
+    ],
+    [
+      "Read the account settings below.",
+      "Open “Inspect recovery email” to see who receives emails for getting back into the account.",
+      "Choose one answer for each of the two questions."
+    ]
+  ],
+  "footprint": [
+    [
+      "Read Rowan’s draft and look at her photo.",
+      "Open “Look closer at the phone” to see the details on its screen.",
+      "Choose one answer for each of the three questions. For the first question, choose the single answer that names both details."
+    ],
+    [
+      "Read what Rowan wants to share and who she wants to see it.",
+      "Choose one caption, one attachment and one audience from the three menus. Watch your draft preview change.",
+      "Check the preview before submitting. This is a practice draft. Your choices do not publish a real post."
+    ],
+    [
+      "Open each of the three messages on Rowan’s phone.",
+      "Match the game message to the first question, the group chat to the second, and the prize form to the third.",
+      "Choose one answer for each of the three questions."
+    ],
+    [
+      "Read Isla’s draft and her friend’s message.",
+      "Open “Inspect the attached photo” and check what it shows.",
+      "Choose one answer for each of the two questions."
+    ]
+  ]
+};
 function taskPanel(missionId, stepIndex) {
-  return '<section class="task-start"><h3>Now try it</h3><p>'+teaching[missionId][stepIndex][3]+'</p>'+
-    '<p>Use the information below to make your choices. Then select <strong>Check my decisions</strong>. You can try again if you need to.</p></section>';
+  return '<section class="task-start"><h3>Now try it</h3><ol>'+
+    activityInstructions[missionId][stepIndex].map(instruction=>'<li>'+instruction+'</li>').join('')+
+    '</ol><p>When you have answered every question, select <strong>Check my decisions</strong>. Read the feedback. If a hint appears, change that answer and check again.</p></section>';
 }
 const lessonTakeaway = {
   vault: [
