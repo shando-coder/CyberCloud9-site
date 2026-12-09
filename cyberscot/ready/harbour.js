@@ -2,7 +2,7 @@
 const harbourStops=['Help desk','Crew checks','Crew chat','Ticket collection'];
 const shiftNotes=[
   'Isla can take her ticket photo down and ask the box office about replacing the exposed code. Maya was right to check first. She keeps her password private because the sender could use it to open her tickets. The organiser needs Rory’s number to change his shift. Visitors just need the gate time. While the website is down, people cannot buy tickets or check stage times and may lose confidence in Clydebeat.',
-  'Leila shares your findings with the organiser. Together, they can give volunteers their own sign-ins, restrict the contact sheet and arrange the tablet update. Each action addresses a different weakness.',
+  'Leila shares your findings with the organiser. Together, they can give volunteers their own sign-ins, restrict the contact sheet and arrange the iPad update. Each action addresses a different weakness.',
   'Mairi’s booking stays as she left it. The supervising adult can secure the session without anyone making a test change. A friend’s suggestion cannot give you permission to use someone else’s account.',
   'The ticket desk supervisor closes the open session before the next visitor uses the desk. You helped the visitor without taking a photo of their private details.'
 ];
@@ -40,9 +40,9 @@ function shiftEvidence(index){
       </section>
       <p><strong>Box office note</strong><br>“One visitor wanted to buy a ticket. Another wanted to check the stage times. Both saw this page. If it stays like this, how might they feel about coming to Clydebeat?”</p>
     </details></div></aside>`;
-  if(index===1)return '<aside class="desk-evidence"><h3>Three notes from the crew</h3><div class="crew-notes"><p><b>Booking desk</b> Three volunteers use one account. The activity log shows “crew” beside a changed booking.</p><p><b>Contact sheet</b> The volunteer sheet pairs names with mobile numbers. Its link currently opens for anyone.</p><p><b>Gate tablet</b> An update fixes a known fault. The tablet still shows “Update pending”.</p></div><clydebeat-contact-sheet></clydebeat-contact-sheet></aside>';
-  if(index===2)return '<aside class="desk-evidence"><h3>Crew chat</h3><div class="chat-bubble"><b>Euan · to you</b><p>Mairi used the festival’s ticket collection tablet and walked away without signing out. Can you try changing her booking to see if the account is safe? We can change it back.</p></div><details class="mini-demo"><summary>Open your decision card</summary><dl class="decision-card"><dt>Stop</dt><dd>Leave the booking untouched while you decide.</dd><dt>Check</dt><dd>Who owns the account? Who has given permission?</dd><dt>Choose</dt><dd>Choose an action you are allowed to take.</dd><dt>Tell</dt><dd>Who can secure the account without sharing the details?</dd></dl></details></aside>';
-  return '<aside class="desk-evidence"><h3>At festival ticket collection</h3><p>Later, a different visitor collects their tickets and walks away. Their festival booking is still open on the shared tablet.</p><div class="booking-slip"><b>Clydebeat ticket booking</b><dl><dt>Visitor</dt><dd>Callum Reid</dd><dt>Home address</dt><dd>8 Harbour Lane, Port Clyde</dd><dt>Session</dt><dd>Signed in · Booking can be changed</dd></dl><small>Fictional booking</small></div><div class="chat-bubble"><b>Euan · beside you</b><p>Can you send me a picture of that?</p></div></aside>';
+  if(index===1)return '<aside class="desk-evidence"><h3>Three jobs at Clydebeat</h3><p>Leila has received three separate notes from the festival crew. Each describes a different problem. Read each note, then answer the question directly underneath it. For the contact list, try the sharing controls before choosing your answer.</p></aside>';
+  if(index===2)return '<aside class="desk-evidence"><h3>Crew chat</h3><div class="chat-bubble"><b>Euan · to you</b><p>Mairi used the festival’s ticket collection iPad and walked away without signing out. Can you try changing her booking to see if the account is safe? We can change it back.</p></div><details class="mini-demo"><summary>Open your decision card</summary><dl class="decision-card"><dt>Stop</dt><dd>Leave the booking untouched while you decide.</dd><dt>Check</dt><dd>Who owns the account? Who has given permission?</dd><dt>Choose</dt><dd>Choose an action you are allowed to take.</dd><dt>Tell</dt><dd>Who can secure the account without sharing the details?</dd></dl></details></aside>';
+  return '<aside class="desk-evidence"><h3>At festival ticket collection</h3><p>Later, a different visitor collects their tickets and walks away. Their festival booking is still open on the shared iPad.</p><div class="booking-slip"><b>Clydebeat ticket booking</b><dl><dt>Visitor</dt><dd>Callum Reid</dd><dt>Home address</dt><dd>8 Harbour Lane, Port Clyde</dd><dt>Session</dt><dd>Signed in · Booking can be changed</dd></dl><small>Fictional booking</small></div><div class="chat-bubble"><b>Euan · beside you</b><p>Can you send me a picture of that?</p></div></aside>';
 }
 
 class ClydebeatGate extends HTMLElement {
@@ -164,3 +164,14 @@ class ClydebeatContactSheet extends HTMLElement {
   }
 }
 customElements.define('clydebeat-contact-sheet', ClydebeatContactSheet);
+
+function crewJob(index) {
+  const notes = [
+    ['Booking desk', 'Three volunteers use the same account to manage tickets. The activity log is a list of actions taken on that account. It shows “crew” beside a changed booking. The organiser wants to know who made the change.'],
+    ['Contact list', 'The crew list contains volunteers’ names and mobile numbers. Someone has forwarded its link to a visitors’ chat. The organiser wants to stop visitors opening the list. Try opening it, change the sharing setting, then open the same link again.'],
+    ['Gate iPad', 'The iPad used to scan tickets needs a software update. This update repairs a fault that could let someone get into the iPad. Its screen says “Update pending”, which means the update is still waiting to be installed. The gate supervisor asks whether the fault has been fixed yet.']
+  ];
+  const [title, note] = notes[index];
+  return '<section class="crew-job"><h3>'+title+'</h3><p>'+note+'</p>'+
+    (index===1?'<clydebeat-contact-sheet></clydebeat-contact-sheet>':'')+'</section>';
+}

@@ -5,10 +5,10 @@ const teaching = {
      'Before Clydebeat opens, the crew has three things to protect: a staff account that lets crew members with permission change bookings; a private list of volunteers’ names and phone numbers; and ticket scanners that need to work so visitors can get in. Each matters for a different reason: controlling access, keeping personal details private, and keeping a service working. In cyber security, a valuable thing that needs protecting is called an asset.',
      'Use the test ticket at Harbour Gate to decide what the box office should tell Isla. Then open the handover cards and advise the crew on the other risks.'],
     ['A weakness makes harm possible', 'A threat is something that could cause harm. A vulnerability is a weakness that makes that harm easier. The consequence is what could happen as a result.',
-     '<strong>The situation</strong><br>Jamie has booked a badminton court for Saturday. A staff member checks his booking on the sports centre’s tablet, then walks away. The tablet is unlocked and still signed in to the staff account. A “Cancel booking” button is on the screen.<br><br><strong>The weakness</strong><br>Anyone who picks up the tablet could use the staff account without entering a password.<br><br><strong>What could happen?</strong><br>Someone could tap “Cancel booking”. Jamie could arrive on Saturday and find that his court is no longer booked.<br><br><strong>What do we know?</strong><br>We know the tablet was left open. We would need to check the booking record to find out whether anyone changed it.',
+     '<strong>The situation</strong><br>Jamie has booked a badminton court for Saturday. A staff member checks his booking on the sports centre’s iPad, then walks away. The iPad is unlocked and still signed in to the staff account. A “Cancel booking” button is on the screen.<br><br><strong>The weakness</strong><br>Anyone who picks up the iPad could use the staff account without entering a password.<br><br><strong>What could happen?</strong><br>Someone could tap “Cancel booking”. Jamie could arrive on Saturday and find that his court is no longer booked.<br><br><strong>What do we know?</strong><br>We know the iPad was left open. We would need to check the booking record to find out whether anyone changed it.',
      'For each crew note, work out what could realistically happen. Read words such as “could” and “definitely” carefully.'],
     ['Check you have permission', 'Permission means the person responsible has agreed that you can do a particular thing. A screen left open may let you press a button, but only the account owner or someone with permission can give you permission to act.',
-     'You notice a sports centre’s tablet has been left unlocked. It shows someone else’s badminton booking.<br><br><strong>Stop</strong> — Keep your hands off the buttons.<br><strong>Check</strong> — This is someone else’s booking. They have not asked you to change it.<br><strong>Choose</strong> — Leave the booking as it is.<br><strong>Tell</strong> — Quietly tell the member of staff at the desk. They can lock the tablet.',
+     'You notice a sports centre’s iPad has been left unlocked. It shows someone else’s badminton booking.<br><br><strong>Stop</strong> — Keep your hands off the buttons.<br><strong>Check</strong> — This is someone else’s booking. They have not asked you to change it.<br><strong>Choose</strong> — Leave the booking as it is.<br><strong>Tell</strong> — Quietly tell the member of staff at the desk. They can lock the iPad.',
      'Read Euan’s message. Decide who can give permission and how you could get help without changing the booking.'],
     ['Help without sharing private details', 'When details about another person are visible, protect them by keeping the information with the person or team responsible. Taking a screenshot creates another copy that can spread.',
      'A club laptop displays a member’s phone number. You step away and quietly tell the person running the club. They can close the screen without sending the number to anyone else.',
@@ -44,10 +44,15 @@ const teaching = {
   ]
 };
 function teachingPanel(missionId, stepIndex) {
-  const [title, explanation, example, task] = teaching[missionId][stepIndex];
-  return '<section class="learn-panel"><h3>'+title+'</h3><p>'+explanation+'</p>'+
-    '<details open><summary>Worked example</summary><p>'+example+'</p></details>'+
-    '<p><strong>Your turn</strong> '+task+'</p></section>';
+  const [title, explanation, example] = teaching[missionId][stepIndex];
+  return '<section class="learn-panel"><h3>Read first</h3>'+
+    '<p class="reading-instruction">Read the explanation and example to see how it works. There is nothing to answer in this box.</p>'+
+    '<h4>'+title+'</h4><p>'+explanation+'</p>'+
+    '<div class="worked-example"><h4>Example to read</h4><p>'+example+'</p></div></section>';
+}
+function taskPanel(missionId, stepIndex) {
+  return '<section class="task-start"><h3>Now try it</h3><p>'+teaching[missionId][stepIndex][3]+'</p>'+
+    '<p>Use the information below to make your choices. Then select <strong>Check my decisions</strong>. You can try again if you need to.</p></section>';
 }
 const lessonTakeaway = {
   vault: [
