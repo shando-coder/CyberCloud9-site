@@ -6,7 +6,7 @@ function boot(kind,storage={}){
  const errors=[],calls=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
  let html=read(kind==='ready'?'ready/index.html':'demo/index.html');html=html.replace(/<script[\s\S]*?<\/script>/g,'');
  const dom=new JSDOM(html,{url:'https://test.example/cyberscot/'+(kind==='ready'?'ready/':'demo/'),runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.scrollTo=o=>calls.push(o);w.HTMLElement.prototype.scrollIntoView=()=>{};w.confirm=()=>true;for(const [k,v]of Object.entries(storage))w.localStorage.setItem(k,v);}});
- const w=dom.window,d=w.document;const files=kind==='ready'?['ready/missions.js','ready/harbour.js','ready/teaching.js','ready/exhibits.js','learning-support.js','progress-sync.js','ready/ready.js']:['learning-support.js','progress-sync.js'];
+ const w=dom.window,d=w.document;const files=kind==='ready'?['ready/missions.js','ready/harbour.js','ready/teaching.js','ready/exhibits.js','learning-support.js','pupil-entry.js','progress-sync.js','ready/ready.js']:['learning-support.js','pupil-entry.js','progress-sync.js'];
  for(const f of files){const el=d.createElement('script');el.textContent=read(f);d.body.append(el);}
  if(kind==='inbox'){const el=d.createElement('script');el.textContent=read('demo/index.html').match(/<script>'use strict';([\s\S]*?)<\/script>/)[1];d.body.append(el);}
  const get=s=>d.querySelector(s);function input(s,value){const el=get(s);assert(el,'Missing '+s);if(el.type==='radio'||el.type==='checkbox')el.checked=value;else el.value=value;el.dispatchEvent(new w.Event('input',{bubbles:true}));el.dispatchEvent(new w.Event('change',{bubbles:true}));}
