@@ -16,7 +16,7 @@ window.CyberProgress = class {
   }
   key(){return 'cyberscot-online-v1/'+this.code+'/'+this.module;}
   localKey(){return this.module==='ready'?'cyberscot-ready-v02/'+this.code:'cyberscot-inbox-v02:'+this.code;}
-  status(text,action=''){this.label.textContent=text;this.button.textContent=action;this.button.hidden=!action;}
+  status(text,action=''){this.label.textContent=text;this.button.textContent=action;this.button.hidden=!action;this.button.style.display=action?'inline-block':'none';}
   remember(){try{localStorage.setItem(this.key(),JSON.stringify({document:this.document,version:this.version,pending:this.pending||null,conflict:this.conflict}));return true;}catch{return false;}}
   async request(method,body){
     const r=await fetch('https://cyberscot-progress-api.iain-shand.workers.dev/progress',{
