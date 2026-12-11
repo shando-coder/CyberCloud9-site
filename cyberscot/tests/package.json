@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "test": "node v02.cjs"
+    "test": "node v02.cjs && node progress-sync.cjs"
   },
   "devDependencies": {
     "jsdom": "31.2.0"

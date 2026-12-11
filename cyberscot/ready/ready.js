@@ -3,28 +3,35 @@ const view=document.querySelector('#view');
 const prefix='cyberscot-ready-v02/';
 const validCode=/^(DEMO-001|CS-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4})$/;
 let code='DEMO-001', state={}, localOK=true, message='';
-let activeStep=0,hints=[];
+let activeStep=0,hints=[],opening=false;
+const cloud=new CyberProgress('ready',value=>{state=value;route();});
 const blank=()=>({choices:[],attempts:0,passed:false});
 function records(m){return state[m.id]??=m.steps.map(blank)}
 function count(m){return records(m).filter(x=>x.passed).length}
 function persist(){
   try{localStorage.setItem(prefix+code,JSON.stringify(state));localOK=true}catch{localOK=false}
+  cloud.save(state);
 }
-function readCode(value){
+async function readCode(value){
+  opening=true;
   code=value;state={};message='';
   try{const saved=localStorage.getItem(prefix+code);if(!saved&&localStorage.getItem('cyberscot-ready-v1/'+code))message='v0.2 has revised questions. Your earlier record is retained on this browser; complete the new practice pages for this revision.';state=JSON.parse(saved||'{}');if(!state||typeof state!=='object')state={};localStorage.setItem('cyberscot-active-code',code)}catch{localOK=false}
+  view.innerHTML='<p role="status">Opening your progress…</p>';
+  state=await cloud.open(code,state,()=>({}));
+  try{localStorage.setItem(prefix+code,JSON.stringify(state));}catch{}
+  opening=false;route();
 }
 function status(){
   const el=document.querySelector('#sync');if(!el)return;
-  el.textContent=message||(localOK?'Progress for '+code+' is saved on this browser only. Codes do not yet sync between devices.':'Browser storage is unavailable. Keep this page open.');
+  el.textContent=message||(localOK?'Progress for '+code+'. See the saving status above.':'Browser storage is unavailable. Keep this page open.');
 }
 function missionCards(){
   const all=[...missions,{id:'inbox',number:2,title:'The Festival Inbox',intro:'Four messages reach the box office. Check what each one says, spot the clues and advise the crew what to trust, check or report.'}].sort((a,b)=>a.number-b.number);
   return all.map(m=>'<article class="card'+(m.id==='community'?' harbour-card':'')+'"><span class="kicker">Mission '+m.number+'</span><h2>'+m.title+'</h2><p>'+m.intro+'</p>'+(m.steps?'<p>'+count(m)+' of 4 steps complete</p>':'<p>4 message steps, then a final check</p>')+'<a class="btn" href="'+(m.steps?'#'+m.id:'../demo/')+'">'+(m.steps&&count(m)?'Resume or review':'Start Step 1')+'</a></article>').join('');
 }
 function home(){
-  view.innerHTML='<section class="hero"><small>Port Clyde · Clydebeat Festival</small><h1>Cyber Ready missions</h1><p>Help the Clydebeat crew prepare for opening day by spotting risks in festival tickets, messages, accounts and online posts.</p></section><section class="briefing" aria-labelledby="briefing-title"><span class="kicker">Your festival briefing</span><h2 id="briefing-title">Help get Clydebeat ready!</h2><p class="briefing-lead">Port Clyde’s music festival opens soon. Leila and the crew are checking the ticket scanners, accounts and festival posts. Visitors buy tickets on the festival website and get a QR code to show at the gate. The code works like a digital ticket.</p><div class="briefing-grid"><article><h3>Your role</h3><p>Join the crew. Try the scanner, investigate messages and help everyone share the day safely. You do not need any cyber experience. Festival staff will make any changes to the real accounts and systems.</p></article><article><h3>What you will do</h3><p>Read the crew note and try the made-up example. Look for clues, then choose what to do next. You can use hints and try again as you learn.</p></article></div><p class="briefing-note"><strong>How to use the missions:</strong> Each mission has four steps. Start at Step 1 and follow the instructions. Answer all four questions before selecting Check my decisions. Then read the page feedback and try again if needed. After the four practice missions, you will get a fresh final challenge to complete with less guidance.</p><p class="briefing-note safety"><strong>Practice only:</strong> Every person, message, account and ticket here is made up. Never enter a real password, share a real ticket QR code, or use anyone’s private details.</p></section><details class="profile"><summary>Practice code · '+code+'</summary><p>Try DEMO-001 or enter your own class practice code. Use the same browser and code to resume. Entering this code on another device does not restore your progress. People sharing a browser may see its practice records.</p><form id="join"><label>Practice code <input type="text" id="code" maxlength="17" autocomplete="off" placeholder="CS-XXXX-XXXX-XXXX" required></label> <button>Use code</button><p id="code-msg" role="status"></p></form></details><div class="cards">'+missionCards()+'</div><p id="sync" role="status"></p>';
-  document.querySelector('#join').onsubmit=e=>{e.preventDefault();const v=document.querySelector('#code').value.trim().toUpperCase();if(!validCode.test(v)){document.querySelector('#code-msg').textContent='Use DEMO-001 or the practice code supplied by your teacher.';return}readCode(v);home()};status();
+  view.innerHTML='<section class="hero"><small>Port Clyde · Clydebeat Festival</small><h1>Cyber Ready missions</h1><p>Help the Clydebeat crew prepare for opening day by spotting risks in festival tickets, messages, accounts and online posts.</p></section><section class="briefing" aria-labelledby="briefing-title"><span class="kicker">Your festival briefing</span><h2 id="briefing-title">Help get Clydebeat ready!</h2><p class="briefing-lead">Port Clyde’s music festival opens soon. Leila and the crew are checking the ticket scanners, accounts and festival posts. Visitors buy tickets on the festival website and get a QR code to show at the gate. The code works like a digital ticket.</p><div class="briefing-grid"><article><h3>Your role</h3><p>Join the crew. Try the scanner, investigate messages and help everyone share the day safely. You do not need any cyber experience. Festival staff will make any changes to the real accounts and systems.</p></article><article><h3>What you will do</h3><p>Read the crew note and try the made-up example. Look for clues, then choose what to do next. You can use hints and try again as you learn.</p></article></div><p class="briefing-note"><strong>How to use the missions:</strong> Each mission has four steps. Start at Step 1 and follow the instructions. Answer all four questions before selecting Check my decisions. Then read the page feedback and try again if needed. After the four practice missions, you will get a fresh final challenge to complete with less guidance.</p><p class="briefing-note safety"><strong>Practice only:</strong> Every person, message, account and ticket here is made up. Never enter a real password, share a real ticket QR code, or use anyone’s private details.</p></section><details class="profile"><summary>Practice code · '+code+'</summary><p>Try DEMO-001 for practice on this device, or enter the online pupil code issued by your teacher. Wait for Saved online before switching devices. Keep your code private: anyone with it can open your progress.</p><form id="join"><label>Practice code <input type="text" id="code" maxlength="17" autocomplete="off" placeholder="CS-XXXX-XXXX-XXXX" required></label> <button>Use code</button><p id="code-msg" role="status"></p></form></details><div class="cards">'+missionCards()+'</div><p id="sync" role="status"></p>';
+  document.querySelector('#join').onsubmit=e=>{e.preventDefault();const v=document.querySelector('#code').value.trim().toUpperCase();if(!validCode.test(v)){document.querySelector('#code-msg').textContent='Use DEMO-001 or the practice code supplied by your teacher.';return}readCode(v)};status();
 }
 function ordered(q,si,qi){
   const indexes=q.options.map((_,i)=>i);const offset=(si+qi+1)%indexes.length;
@@ -68,6 +75,7 @@ async function openRecord(key){
   }catch{if(location.hash==='#record='+key)view.innerHTML='<a href="#home">All missions</a><p>This record could not be opened. Check the link and connection.</p>'}
 }
 function route(){
+  if(opening)return;
   const key=/^#record=([a-f0-9]{48})$/.exec(location.hash);
   if(key){openRecord(key[1]);return}
   const m=missions.find(x=>x.id===location.hash.slice(1));hints=[];view.onchange=null;

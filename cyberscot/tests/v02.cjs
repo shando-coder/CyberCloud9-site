@@ -6,7 +6,7 @@ function boot(kind,storage={}){
  const errors=[],calls=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
  let html=read(kind==='ready'?'ready/index.html':'demo/index.html');html=html.replace(/<script[\s\S]*?<\/script>/g,'');
  const dom=new JSDOM(html,{url:'https://test.example/cyberscot/'+(kind==='ready'?'ready/':'demo/'),runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.scrollTo=o=>calls.push(o);w.HTMLElement.prototype.scrollIntoView=()=>{};w.confirm=()=>true;for(const [k,v]of Object.entries(storage))w.localStorage.setItem(k,v);}});
- const w=dom.window,d=w.document;const files=kind==='ready'?['ready/missions.js','ready/harbour.js','ready/teaching.js','ready/exhibits.js','learning-support.js','ready/ready.js']:['learning-support.js'];
+ const w=dom.window,d=w.document;const files=kind==='ready'?['ready/missions.js','ready/harbour.js','ready/teaching.js','ready/exhibits.js','learning-support.js','progress-sync.js','ready/ready.js']:['learning-support.js','progress-sync.js'];
  for(const f of files){const el=d.createElement('script');el.textContent=read(f);d.body.append(el);}
  if(kind==='inbox'){const el=d.createElement('script');el.textContent=read('demo/index.html').match(/<script>'use strict';([\s\S]*?)<\/script>/)[1];d.body.append(el);}
  const get=s=>d.querySelector(s);function input(s,value){const el=get(s);assert(el,'Missing '+s);if(el.type==='radio'||el.type==='checkbox')el.checked=value;else el.value=value;el.dispatchEvent(new w.Event('input',{bubbles:true}));el.dispatchEvent(new w.Event('change',{bubbles:true}));}
@@ -14,7 +14,8 @@ function boot(kind,storage={}){
  function snapshot(){return Object.fromEntries(Array.from({length:w.localStorage.length},(_,i)=>{const k=w.localStorage.key(i);return[k,w.localStorage.getItem(k)];}));}
  return{w,d,get,input,submit,snapshot,calls,errors,close(){assert.deepEqual(errors,[]);dom.window.close();}};
 }
-let ready=boot('ready');ready.input('#code','CS-AAAA-BBBB-CCCC');ready.submit('#join');
+(async()=>{
+let ready=boot('ready');await new Promise(r=>setTimeout(r,0));
 for(const m of missions){
  assert.equal(m.steps.length,4);
  ready.w.location.hash='#'+m.id;ready.w.dispatchEvent(new ready.w.Event('hashchange'));
@@ -32,10 +33,10 @@ for(const m of missions){
  }
 }
 const readyStorage=ready.snapshot();ready.close();
-ready=boot('ready',readyStorage);ready.w.location.hash='#community';ready.w.dispatchEvent(new ready.w.Event('hashchange'));assert.equal(ready.d.querySelectorAll('[data-step]').length,4);assert(ready.get('#decision-summary').textContent.includes('Well done'));ready.close();
+ready=boot('ready',readyStorage);await new Promise(r=>setTimeout(r,0));ready.w.location.hash='#community';ready.w.dispatchEvent(new ready.w.Event('hashchange'));assert.equal(ready.d.querySelectorAll('[data-step]').length,4);assert(ready.get('#decision-summary').textContent.includes('Well done'));ready.close();
 // A new browser/device has separate storage; the same code cannot recover progress.
-ready=boot('ready');ready.input('#code','CS-AAAA-BBBB-CCCC');ready.submit('#join');assert(ready.get('#view').textContent.includes('0 of 4'));ready.close();
-let inbox=boot('inbox',readyStorage);assert.equal(inbox.get('#candidate').value,'CS-AAAA-BBBB-CCCC');
+ready=boot('ready');await new Promise(r=>setTimeout(r,0));assert(ready.get('#view').textContent.includes('0 of 4'));ready.close();
+let inbox=boot('inbox',readyStorage);await new Promise(r=>setTimeout(r,0));assert.equal(inbox.get('#candidate').value,'DEMO-001');
 const answers=[['suspicious',['destination','secret']],['plausible',['expected','route']],['uncertain',['unexpected','secret']],['plausible',['route','impact']]];
 answers.forEach(([kind,clues],i)=>{
  const before=inbox.calls.length;inbox.get('[data-message="'+i+'"]').click();assert(inbox.calls.length>before);assert.equal(inbox.calls.at(-1).top,0);
@@ -48,9 +49,11 @@ answers.forEach(([kind,clues],i)=>{
 const before=inbox.calls.length;inbox.get('#reflect').click();assert(inbox.calls.length>before);assert.equal(inbox.d.querySelectorAll('#finalForm select').length,4);assert.equal(inbox.d.querySelectorAll('.extension').length,1);
 for(const k of ['finalClue','finalWhy','finalAction','finalReport'])inbox.input('#'+k,'b');assert.equal(inbox.get('#badge').textContent,'');inbox.submit('#finalForm');assert(inbox.get('#badge').textContent.includes('Re-read the case'));
 for(const k of ['finalClue','finalWhy','finalAction','finalReport'])inbox.input('#'+k,'a');assert.equal(inbox.get('#badge').textContent,'');inbox.get('[data-review="0"]').click();inbox.get('#open-final').click();assert.equal(inbox.get('#finalClue').value,'a');inbox.submit('#finalForm');assert(inbox.get('#badge').textContent.includes('Well done'));
-const saved=inbox.snapshot();inbox.close();inbox=boot('inbox',saved);assert.equal(inbox.get('#step-count').textContent,'4 / 4 steps completed');inbox.close();
-inbox=boot('inbox');inbox.input('#code','CS-AAAA-BBBB-CCCC');inbox.submit('#join');assert.equal(inbox.get('#step-count').textContent,'0 / 4 steps completed');inbox.close();
+const saved=inbox.snapshot();inbox.close();inbox=boot('inbox',saved);await new Promise(r=>setTimeout(r,0));assert.equal(inbox.get('#step-count').textContent,'4 / 4 steps completed');inbox.close();
+inbox=boot('inbox');await new Promise(r=>setTimeout(r,0));assert.equal(inbox.get('#step-count').textContent,'0 / 4 steps completed');inbox.close();
 // Option lengths: prevent correct choices standing out just by being longer.
 let groups=0,correctLongest=0,maxRatio=0;
 for(const m of missions)for(const step of m.steps)for(const q of step.questions){const lengths=q.options.map(x=>x.split(/\s+/).length);const ratio=Math.max(...lengths)/Math.min(...lengths);assert(ratio<=1.6,JSON.stringify({q:q.prompt,lengths}));groups++;if(lengths[q.answer]>Math.max(...lengths.filter((_,i)=>i!==q.answer)))correctLongest++;maxRatio=Math.max(maxRatio,ratio);}
-console.log(JSON.stringify({readySteps:12,inboxSteps:4,finalQuestions:4,extensions:17,pageFeedback:'PASS',navigationTop:'PASS',sameBrowserResume:'PASS',crossDeviceCodeResume:'NOT SUPPORTED: same code on isolated storage starts at zero',readyAnswerGroups:groups,uniquelyLongestCorrect:correctLongest,maxOptionWordRatio:maxRatio},null,2));
+console.log(JSON.stringify({readySteps:12,inboxSteps:4,finalQuestions:4,extensions:17,pageFeedback:'PASS',navigationTop:'PASS',sameBrowserResume:'PASS',demoIsolation:'PASS (online restore covered by progress-sync.cjs)',readyAnswerGroups:groups,uniquelyLongestCorrect:correctLongest,maxOptionWordRatio:maxRatio},null,2));
+
+})().catch(e=>{console.error(e);process.exitCode=1;});
