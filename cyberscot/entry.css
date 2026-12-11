@@ -24,3 +24,5 @@ article p{max-width:44ch;margin:.75rem 0 1.5rem}
 article a+a{margin-top:.75rem}
 a:focus-visible{outline:3px solid #a44419;outline-offset:4px}
 @media(max-width:42rem){.routes{grid-template-columns:1fr}.intro{padding-top:9.5rem;min-height:auto}.intro::before{inset:0 0 32%;background-position:center 58%}.intro::after{background:linear-gradient(0deg,#292039 35%,#292039eb 48%,transparent 77%)}.intro p{max-width:100%}h1{max-width:none}.action{min-height:44px}}
+
+.revision{font:600 .85rem system-ui,sans-serif;padding:.25rem .5rem;border:1px solid currentColor;border-radius:5px;white-space:nowrap}header{flex-wrap:wrap}

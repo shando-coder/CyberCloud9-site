@@ -100,3 +100,7 @@ clydebeat-gate [hidden] {display: none}
 .crew-job{margin-bottom:1rem}
 
 .answer-feedback{padding:.8rem 1rem;border-left:4px solid;margin:.75rem 0;line-height:1.6}.answer-feedback:empty{display:none}.answer-feedback.correct{background:#edf8f0;color:#184b2e;border-color:#287545}.answer-feedback.retry{background:#fff6e5;color:#633f0d;border-color:#a76b13}#decision-summary:focus{outline:3px solid #704a99;outline-offset:4px}
+
+.extension{margin:1.5rem 0;padding:1rem;border:1px solid #c8bdd8;border-radius:8px;background:#faf8fd}.extension summary{font-weight:700;cursor:pointer}.extension textarea{display:block;width:100%;font:inherit;padding:.7rem;margin-top:.5rem}.revision{font-size:.85rem;padding:.2rem .5rem;border:1px solid currentColor;border-radius:5px}
+
+header{flex-wrap:wrap}

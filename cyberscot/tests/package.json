@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node v02.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.2.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

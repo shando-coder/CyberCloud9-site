@@ -1,7 +1,7 @@
 // Mission 1 uses the same stored decisions as the original help-desk activities.
 const harbourStops=['Help desk','Crew checks','Crew chat','Ticket collection'];
 const shiftNotes=[
-  'Isla can take her ticket photo down and ask the box office about replacing the exposed code. Maya was right to check first. She keeps her password private because the sender could use it to open her tickets. The organiser needs Rory’s number to change his shift. Visitors just need the gate time. While the website is down, people cannot buy tickets or check stage times and may lose confidence in Clydebeat.',
+  'Isla can take her ticket photo down and ask the box office about replacing the exposed code. Hamza was right to check first. He keeps his password private because the sender could use it to open his tickets. The organiser needs Rory’s number to change his shift. Visitors just need the gate time. While the website is down, people cannot buy tickets or check stage times and may lose confidence in Clydebeat.',
   'Leila shares your findings with the organiser. Together, they can give volunteers their own sign-ins, restrict the contact sheet and arrange the iPad update. Each action addresses a different weakness.',
   'Mairi’s booking stays as she left it. The supervising adult can secure the session without anyone making a test change. A friend’s suggestion cannot give you permission to use someone else’s account.',
   'The ticket desk supervisor closes the open session before the next visitor uses the desk. You helped the visitor without taking a photo of their private details.'
@@ -17,16 +17,16 @@ function volunteerContactList(){
 }
 function shiftEvidence(index){
   if(index===0)return '<clydebeat-gate></clydebeat-gate><aside class="desk-evidence"><h3>Morning crew notes</h3><p>The crew also needs help with an unexpected password request, a volunteer list and the booking website. Open each note, then make your recommendations below.</p><div class="handover-grid">'+
-    `<details class="handover"><summary>Password request<small>Box office · Email shown by Maya</small></summary>
-      <article aria-label="Email received by Maya" style="margin:.75rem;padding:1rem;background:#fff;color:#28203e;border:1px solid #cbc7d7;border-radius:.6rem;overflow-wrap:anywhere">
-        <div style="color:#57456e;font-weight:bold">✉ &nbsp; Maya’s inbox</div>
+    `<details class="handover"><summary>Password request<small>Box office · Email shown by Hamza</small></summary>
+      <article aria-label="Email received by Hamza" style="margin:.75rem;padding:1rem;background:#fff;color:#28203e;border:1px solid #cbc7d7;border-radius:.6rem;overflow-wrap:anywhere">
+        <div style="color:#57456e;font-weight:bold">✉ &nbsp; Hamza’s inbox</div>
         <h4 style="margin:.75rem 0">Please confirm your festival booking</h4>
         <div><strong>From</strong> &nbsp; Clydebeat Box Office<br><small>bookings@ticket-check.example</small></div>
-        <div style="padding-bottom:.65rem;border-bottom:1px solid #d8d4df"><strong>To</strong> &nbsp; Maya</div>
-        <p>Hi Maya,</p><p>We’re checking tickets before the festival opens. Please reply with your Clydebeat account password so we can keep your booking active.</p>
+        <div style="padding-bottom:.65rem;border-bottom:1px solid #d8d4df"><strong>To</strong> &nbsp; Hamza</div>
+        <p>Hi Hamza,</p><p>We’re checking tickets before the festival opens. Please reply with your Clydebeat account password so we can keep your booking active.</p>
         <p>Thanks,<br>Clydebeat Box Office</p>
       </article>
-      <p><strong>Help desk note</strong><br>Maya did the right thing by checking with us before replying. We didn’t send it. What is the sender trying to get, and what should Maya do?</p>
+      <p><strong>Help desk note</strong><br>Hamza did the right thing by checking with us before replying. We didn’t send it. What is the sender trying to get, and what should Hamza do?</p>
     </details>`+
     '<details class="handover"><summary>Volunteer contact list<small>Festival organiser · Opening day</small></summary>'+volunteerContactList()+'<p><strong>Organiser’s note</strong><br>“If the Harbour Gate opens early, I need to ring Rory to change his shift. Who else needs to see his mobile number?”</p></details>'+
     `<details class="handover"><summary>Ticket booking site<small>Box office · Visitor’s screen</small></summary>
@@ -68,7 +68,7 @@ class ClydebeatGate extends HTMLElement {
         <button type="button" data-ticket="copy">Scan the screenshot</button>
         <button type="button" class="subtle" data-replay hidden>Try the other order</button>
       </div>
-      <fieldset data-advice hidden><legend>What should the box office tell Isla?</legend><button type="button" data-choice="group">Take the post down and assume the ticket is safe</button> <button type="button" data-choice="text">Take the post down and contact the official box office about the exposed code</button><p role="status" data-reply></p></fieldset>
+      <section data-advice hidden tabindex="-1"><h4>What the test shows</h4><p>A copy can use the ticket first. Taking a public photo down cannot remove copies already saved. Isla should ask the real box office about securing the exposed code.</p><p role="status" data-reply></p></section>
     </section>`;
     const screen = this.querySelector('[data-screen]');
     const tickets = Array.from(this.querySelectorAll('[data-ticket]'));
@@ -107,7 +107,7 @@ class ClydebeatGate extends HTMLElement {
             : 'Already used. Isla got in first, so the visitor with the screenshot is turned away. Both versions carry the same code.';
           replay.hidden = false;
           advice.hidden = false;
-          advice.querySelector('button').focus();
+          advice.focus({preventScroll:true});
         }
       };
     }

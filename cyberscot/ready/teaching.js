@@ -16,14 +16,14 @@ const teaching = {
   ],
   vault: [
     ['Long and unique do different jobs', 'Long passwords are harder to guess. Unique means each account has a different password. This limits the damage if a password is exposed. A password manager can create and remember different passwords for you.',
-     'Jo uses a long password for a drawing app and for email. If someone finds out the drawing app password, they can try the same one on Jo’s email. Giving email its own password breaks that link.',
-     'Work out why the games-service problem might affect Amina’s tickets. Then pick a replacement that solves that specific problem.'],
+     'Sophie uses a long password for a drawing app and for email. If someone finds out the drawing app password, they can try the same one on Sophie’s email. Giving email its own password breaks that link.',
+     'Work out why the games-service problem might affect Adam’s tickets. Then pick a replacement that solves that specific problem.'],
     ['Give each account three kinds of protection', 'A passphrase is a password made from several words. A second sign-in check asks for another proof, such as approval from the owner’s device. A recovery email is where the service sends help if the owner cannot get into their account.',
      'A club treasurer uses a unique passphrase, keeps the second check on their own phone and sends recovery messages to a private mailbox they still control. Each setting has a different job.',
-     'Choose all three settings. Check that the second sign-in method and the recovery address are controlled by the person responsible for the account.'],
+     'Choose all three settings and answer the question about the shared iPad. Check that the second sign-in method and the recovery address are controlled by the person responsible for the account.'],
     ['A sign-in code is like a temporary key', 'A verification code can let someone complete a sign-in. Treat it as private, even if a message shows a familiar name or says the code expires soon. Check with the person using a phone number or website you already know.',
      'A message claiming to be from a sports centre asks for a code. You ignore the request and call the centre using the number on your membership card. If you already shared the code, tell the real service promptly so they can help secure the account.',
-     'Choose what Amina should do before sharing a code, then what she should do if it has already been shared.'],
+     'Choose what Adam should do before sharing a code, then what he should do if it has already been shared.'],
     ['Check who can recover the account', 'The email used to get back into an account should be private and belong to the right person. A sign-in alert tells you something happened. A second sign-in check asks for extra proof before access is allowed.',
      'When a club secretary leaves, their private recovery mailbox can still receive reset messages. The new secretary updates that address through the real club service and keeps the other protections on.',
      'Find the one setting that needs repairing. Explain why the other controls still have a job to do.']
@@ -53,79 +53,79 @@ function teachingPanel(missionId, stepIndex) {
 const activityInstructions = {
   "community": [
     [
-      "Read Isla’s question. Scan both practice tickets using the two buttons. Then choose the advice you would give her. This is a practice example before the three questions below.",
+      "Read Isla’s question. Scan both practice tickets using the two buttons. Read what the test shows. This is a worked example before the four questions below.",
       "Open each of the three crew notes below the scanner. Match each note to the question with the same name.",
-      "Choose one answer for each of the three questions."
+      "Choose one answer for each of the four questions."
     ],
     [
-      "Read each of the three crew notes. Each question is directly below its note.",
+      "Read each of the three crew notes. Answer the question below each note, then the fourth question about improving the setup.",
       "In the contact-list card, select “Open link as a visitor”. Change the setting to “Named crew members only”, then open the link again.",
-      "Choose one answer for each of the three questions."
+      "Choose one answer for each of the four questions."
     ],
     [
       "Read Euan’s chat message below.",
       "Open “Your decision card” to remind yourself of Stop, Check, Choose, Tell.",
-      "Choose one answer for each of the two questions."
+      "Choose one answer for each of the four questions."
     ],
     [
       "Read the booking shown on the iPad and Euan’s request.",
       "Look for the private information on the booking.",
-      "Choose one answer for each of the two questions."
+      "Choose one answer for each of the four questions."
     ]
   ],
   "vault": [
     [
-      "Read the message about Amina’s games account.",
-      "Open “Compare Amina’s two accounts” and check how her passwords are connected.",
-      "Choose one answer for each of the two questions."
+      "Read the message about Adam’s games account.",
+      "Open “Compare Adam’s two accounts” and check how his passwords are connected.",
+      "Choose one answer for each of the four questions."
     ],
     [
       "Read Niamh’s account settings below.",
       "Choose one option from each of the three menus. Watch the settings preview change.",
-      "Check the password, extra sign-in check and recovery email before submitting."
+      "Check the three settings, then answer the fourth question about signing out."
     ],
     [
-      "Read the message asking Amina for a code.",
-      "Open “Read the sign-in notification” and read what Amina says underneath.",
-      "Choose one answer for each question. The first asks what to do before sharing a code. The second asks what to do if it has already been shared."
+      "Read the message asking Adam for a code.",
+      "Open “Read the sign-in notification” and read what Adam says underneath.",
+      "Answer four questions about the code request: how to respond, what to do if it was shared, how to check the sender and what the notification proves."
     ],
     [
       "Read the account settings below.",
       "Open “Inspect recovery email” to see who receives emails for getting back into the account.",
-      "Choose one answer for each of the two questions."
+      "Choose one answer for each of the four questions."
     ]
   ],
   "footprint": [
     [
       "Read Rowan’s draft and look at her photo.",
       "Open “Look closer at the phone” to see the details on its screen.",
-      "Choose one answer for each of the three questions. For the first question, choose the single answer that names both details."
+      "Choose one answer for each of the four questions. For the first question, choose the single answer that names both details."
     ],
     [
       "Read what Rowan wants to share and who she wants to see it.",
       "Choose one caption, one attachment and one audience from the three menus. Watch your draft preview change.",
-      "Check the preview before submitting. This is a practice draft. Your choices do not publish a real post."
+      "Check the preview and answer the fourth question about photo permission before submitting. This is a practice draft. Your choices do not publish a real post."
     ],
     [
       "Open each of the three messages on Rowan’s phone.",
       "Match the game message to the first question, the group chat to the second, and the prize form to the third.",
-      "Choose one answer for each of the three questions."
+      "Choose one answer for each of the four questions."
     ],
     [
       "Read Isla’s draft and her friend’s message.",
       "Open “Inspect the attached photo” and check what it shows.",
-      "Choose one answer for each of the two questions."
+      "Choose one answer for each of the four questions."
     ]
   ]
 };
 function taskPanel(missionId, stepIndex) {
   return '<section class="task-start"><h3>Now try it</h3><ol>'+
     activityInstructions[missionId][stepIndex].map(instruction=>'<li>'+instruction+'</li>').join('')+
-    '</ol><p>Choose one answer per question. <strong>Correct</strong> or <strong>Not quite — try again</strong> appears below your choices with an explanation or hint. You can change your answers. When they are all correct, select <strong>Check my decisions</strong> to complete the step.</p></section>';
+    '</ol><p>Answer all four questions, then select <strong>Check my decisions</strong>. You will receive feedback on the whole page. Read it before changing your choices and submitting again. Optional extensions are only for use when your teacher directs you.</p></section>';
 }
 const lessonTakeaway = {
   vault: [
-    'A fresh, long password stops this particular exposed password from opening Amina’s ticket account. Keeping it unique is what breaks the link between the two services.',
+    'A fresh, long password stops this particular exposed password from opening Adam’s ticket account. Keeping it unique is what breaks the link between the two services.',
     'The password protects the first check, the owner’s second check adds another barrier, and the private email gives the right person a way back in.',
     'Keeping the code private protects the sign-in. The published help desk can check what happened and help secure the account if the code was shared.',
     'Updating the recovery address gives the current team control. Alerts help people notice activity and the extra sign-in check helps keep other people out.'

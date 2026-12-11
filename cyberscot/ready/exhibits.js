@@ -16,7 +16,7 @@ function bubble(name, message) {
 }
 function accountPreview(step, record) {
   const defaults=['Reused password','Off','Public profile'];
-  return screen('Clydebeat staff account','Niamh’s security settings',accountRows(['Password','Second sign-in check','Email for getting back in'],step.questions.map((q,i)=>q.options[record.choices[i]]??defaults[i])));
+  return screen('Clydebeat staff account','Niamh’s security settings',accountRows(['Password','Second sign-in check','Email for getting back in'],step.questions.slice(0,3).map((q,i)=>q.options[record.choices[i]]??defaults[i])));
 }
 const rowanPhoto = '<img class="rowan-photo" width="920" height="920" src="rowan-at-home.webp" alt="Rowan smiles at home, holding up a phone. Her Clydebeat day pass shows an entry QR code and the mobile number 07700 900164.">';
 function socialPreview(step, record) {
@@ -28,9 +28,9 @@ function missionExhibit(id, index, step, record) {
   let exhibit;
   if (id==='vault') {
     const screens=[
-      ()=>screen('Mail · Security notice','Notice from XBLOCKS Games Inc','<small>To Amina</small><p>Some players’ passwords have been exposed. Please review the accounts where you use your games password.</p>'+reveal('Compare Amina’s two accounts',accountRows(['Games account','Clydebeat tickets'],['Uses Amina’s games passphrase','Uses the same passphrase']))),
+      ()=>screen('Mail · Security notice','Notice from XBLOCKS Games Inc','<small>To Adam</small><p>Some players’ passwords have been exposed. Please review the accounts where you use your games password.</p>'+reveal('Compare Adam’s two accounts',accountRows(['Games account','Clydebeat tickets'],['Uses Adam’s games passphrase','Uses the same passphrase']))),
       ()=>accountPreview(step,record),
-      ()=>screen('Messages · Amina','A message from a familiar name',bubble('Festival helper','Amina, your ticket needs fixed. Read me the six digits that just appeared.')+reveal('Read the sign-in notification',bubble('Clydebeat accounts','A sign-in was requested. Your practice code is 438 205. Only use it for a sign-in you started.'))+'<p><b>Amina</b> · “I haven’t tried to sign in today.”</p>'),
+      ()=>screen('Messages · Adam','A message from a familiar name',bubble('Festival helper','Adam, your ticket needs fixed. Read me the six digits that just appeared.')+reveal('Read the sign-in notification',bubble('Clydebeat accounts','A sign-in was requested. Your practice code is 438 205. Only use it for a sign-in you started.'))+'<p><b>Adam</b> · “I haven’t tried to sign in today.”</p>'),
       ()=>screen('Clydebeat staff account','Volunteer coordinator',accountRows(['Password','Extra sign-in check','Sign-in alerts'],['Unique to this account','On','On'])+reveal('Inspect recovery email',accountRows(['Visible to','Mailbox owner'],['Only the account owner','Person who used to organise the volunteers'])))
     ];
     exhibit=screens[index]();
