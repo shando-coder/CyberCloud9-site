@@ -24,7 +24,7 @@ async function boot(kind,storage={}){
  const original=read(kind==='ready'?'ready/index.html':'demo/index.html');
  const dom=new JSDOM(original.replace(/<script[\s\S]*?<\/script>/g,''),{url:'https://cybercloud9.com/cyberscot/'+(kind==='ready'?'ready/':'demo/'),runScripts:'dangerously',virtualConsole:vc,beforeParse(w){w.scrollTo=()=>{};w.confirm=()=>true;w.fetch=transport;w.AbortSignal=AbortSignal;w.localStorage.setItem('cyberscot-active-code',code);Object.entries(storage).forEach(([k,v])=>w.localStorage.setItem(k,v));}});
  const w=dom.window,d=w.document;
- const files=kind==='ready'?['ready/missions.js','ready/harbour.js','ready/teaching.js','ready/exhibits.js','learning-support.js','progress-sync.js','ready/ready.js']:['learning-support.js','progress-sync.js'];
+ const files=kind==='ready'?['ready/missions.js','ready/harbour.js','ready/teaching.js','ready/exhibits.js','learning-support.js','pupil-entry.js','progress-sync.js','ready/ready.js']:['learning-support.js','pupil-entry.js','progress-sync.js'];
  files.forEach(f=>{const el=d.createElement('script');el.textContent=read(f);d.body.append(el);});
  if(kind==='inbox'){const el=d.createElement('script');el.textContent=original.match(/<script>'use strict';([\s\S]*?)<\/script>/)[1];d.body.append(el);}
  for(let i=0;i<300&&!d.querySelector(kind==='ready'?'#join':'#candidate');i++)await new Promise(r=>setTimeout(r,50));
