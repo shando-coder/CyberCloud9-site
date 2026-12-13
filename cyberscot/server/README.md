@@ -9,7 +9,7 @@ No production database migration, teacher access, email sending or deployment ha
 - Owner approved all 327 unique accounts in the uploaded CyberFirst export, including non-teaching staff, on 13 December 2026.
 - Exact email allowlist, never domain-wide approval. Teams ownership confers no CyberScot administrative role.
 - School membership must be separately authorised server-side. Eligibility alone cannot expose any pupil records.
-- No email sending service exists yet. Provider, verified sender and secret must be configured before registration/reset can operate. Never use a fake successful email response in production.
+- Resend domain notifications.cybercloud9.com is verified (Ireland region), confirmed by owner screenshot. Owner reports RESEND_API_KEY saved as a production Cloudflare secret. The key has not been read or tested here. Sending access is restricted to this domain. DMARC began at p=none; tighten after delivery/authentication tests. Free plan daily sending limit is 100, so batch onboarding must respect that limit.
 - Current pupil capacity remains 400. Increase/configuration is deferred to v0.5.
 
 ## Included and tested
@@ -35,3 +35,9 @@ Recover the supplied v0.1 Worker into version control; extend it without changin
 Add integration tests using a test D1 database and synthetic accounts: token expiry/replay, email enumeration, session revocation, cross-school access denial, unauthorised exports, concurrent issuance/capacity, retained evidence and pupil progress regressions. SQL structure tests alone do not establish API security or D1 runtime compatibility.
 
 Before deployment, export and verify a production D1 backup, retain the old Worker deployment, apply migrations to a test database and run tests. Deploy a verified Worker and frontend together; increment displayed application version only for a completed release. Verify live behaviour. Roll back application/Worker changes without dropping additive tables or overwriting new pupil progress. Never revert unrelated HomeHub work.
+
+## Email adapter checkpoint
+
+Server-only email.mjs implements Resend transactional sending with a fixed sender and HTTPS account-link origin, single-recipient messages, idempotency keys, a timeout and redacted failure handling. Four mocked tests pass; no real emails have been sent. Run `node --test cyberscot/server/tests/email.test.mjs`. API reference checked 13 December 2026: https://resend.com/docs/api-reference/emails/send-email
+
+This adapter is NOT yet wired into a Worker route and must not be deployed alone. The linked teacher-account.html page is not implemented yet. Before enabling sending, implement the page and token endpoints, enforce 30-minute expiry and single use server-side, add safe retry behaviour using the same request identifier, and turn off email link/open tracking for account tokens. Provider acceptance is not delivery confirmation. The next live test requires a deployed integrated Worker and one explicitly agreed recipient; do not send messages to the approval list.
