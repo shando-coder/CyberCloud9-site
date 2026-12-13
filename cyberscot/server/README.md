@@ -1,43 +1,59 @@
-# CyberScot v0.4 development foundation
+# CyberScot v0.4 development — teacher authentication checkpoint
 
-Status: pre-release foundation only, 13 December 2026. Live application remains v0.3.
-No production database migration, teacher access, email sending or deployment has occurred.
+13 December 2026. Development branch only; live application remains v0.3. This is not the completed v0.4 teacher dashboard release. No production migration or real email send has been performed by these tests.
 
-## Confirmed decisions
+## Confirmed configuration and decisions
 
-- Separate CyberScot teacher accounts, with verified email and a CyberScot password. No Glow SSO dependency.
-- Owner approved all 327 unique accounts in the uploaded CyberFirst export, including non-teaching staff, on 13 December 2026.
-- Exact email allowlist, never domain-wide approval. Teams ownership confers no CyberScot administrative role.
-- School membership must be separately authorised server-side. Eligibility alone cannot expose any pupil records.
-- Resend domain notifications.cybercloud9.com is verified (Ireland region), confirmed by owner screenshot. Owner reports RESEND_API_KEY saved as a production Cloudflare secret. The key has not been read or tested here. Sending access is restricted to this domain. DMARC began at p=none; tighten after delivery/authentication tests. Free plan daily sending limit is 100, so batch onboarding must respect that limit.
-- Current pupil capacity remains 400. Increase/configuration is deferred to v0.5.
+- Separate CyberScot accounts; teachers verify their approved email and then choose a password. No Glow SSO dependency.
+- Owner approved all 327 unique accounts from the uploaded CyberFirst export, including non-teaching staff. Match exact normalised email, never an entire domain. Team owners do not receive CyberScot administrator permissions.
+- School membership is separately authorised. An account with no approved membership sees no schools or pupil data.
+- Resend notifications.cybercloud9.com is verified in Ireland. Owner reports RESEND_API_KEY saved as a production Cloudflare secret with domain-restricted Sending access. The secret has not been read here. DMARC starts at p=none; tighten after delivery tests.
+- Capacity remains 400 until v0.5. Existing codes, progress hashes and save-version behaviour are unchanged.
 
-## Included and tested
+## Implementation
 
-An additive schema for schools, staff accounts, school roles, classes, pupil links and an eligibility allowlist. The existing pupil_progress table is not changed. Legacy records remain unassigned. Archival fields support evidence retention; there are no cascading deletes.
+worker.mjs routes /staff/* to staff-auth.mjs, otherwise to the recovered pilot v0.1 pupil-api.mjs. The latter preserves the owner-supplied API contract; it has been reformatted, so it is not a byte-identical archived deployment. Preserve the actual deployed Worker version for rollback.
 
-The private importer validates addresses, trims and lowercases them, removes duplicates, and generates SHA-256 eligibility identifiers. The future server must use identical normalisation. It does not import Teams roles or grant school membership. Existing revoked entries are not reactivated by a repeated import. Hashing is not anonymisation: keep the source and generated SQL private.
+Staff routes are disabled unless STAFF_AUTH_ENABLED is the string true. Apply both migrations to a test database before enabling them. Production needs the existing DB and ADMIN_TOKEN plus RESEND_API_KEY. Use Node compatibility (tested with compatibility date 2026-12-13 and nodejs_compat). Do not replace a production Worker with only one module.
 
-Run tests:
+Routes: POST /staff/register, /staff/reset-request, /staff/complete, /staff/login, /staff/logout; GET /staff/me. Verification/password-reset tokens are random 256-bit values, stored as hashes, expire after 30 minutes, and are claimed transactionally once. Passwords are set only after email ownership is proved. Resets invalidate previous credentials and sessions. Sessions last eight hours, are hashed server-side and kept only in browser memory; refreshing requires sign-in. Revocation is checked on every session lookup. The account page removes link tokens from the URL fragment immediately and does not consume links on page load, protecting against mail scanners.
 
-    python -m unittest discover -s cyberscot/server/tests -v
+Password hashing uses Node scrypt with N=16384,r=8,p=5 and unique random salts; one of OWASP's documented memory/CPU tradeoffs. Workers local runtime supports it. Production CPU budget, latency and concurrency still need measuring before rollout; do not weaken the hash to fit an unverified plan. Input allows 15–128 Unicode characters. No password, session token, email-link token or provider response body is logged.
 
-Prepare an import in a private directory outside any published application:
+Rate limits use atomic database counters: 30 auth attempts/IP/15 minutes, 5/email/15 minutes, one email/minute/address and 90/day overall. The daily email budget leaves headroom below Resend's current free limit of 100, but other senders using the same account may use that headroom. Generic registration/reset responses reduce account enumeration; timing differences from synchronous provider calls remain a hardening item before public release. Provider errors are reported as failures. No automatic email retry is performed; users can retry after a minute. Add an hourly scheduled trigger for expiry cleanup (worker scheduled handler).
+
+## Approval import and migrations
+
+Migrations are additive and leave pupil_progress unchanged. Legacy pupils remain unassigned. Do not infer a school from an email domain. Do not expose unassigned pupils to teachers. No delete cascades are present; archival fields preserve evidence.
 
     python cyberscot/server/scripts/prepare_allowlist.py /private/members.csv /private/allowlist.sql
 
-The output must not be committed, served or logged. Keep the approved source export securely; no addresses or hashes are embedded in this repository.
+Importer validates, normalises and deduplicates addresses, hashes them, and leaves existing revoked entries unchanged. The actual 327-row export passed validation with no duplicates. Keep source and output private: hashes are still personal data. Neither appears in this repository. Existing pupil codes cannot be recovered from their hashes.
 
-## Required next work (not implemented)
+## Tests
 
-Recover the supplied v0.1 Worker into version control; extend it without changing pupil code hashes, GET/PUT contracts, version conflicts or capacity. Implement verified-email enrolment, password hashing and reset, expiring single-use tokens, authenticated sessions, request rate limits and server-enforced role checks. Introduce central administrator provisioning, school approval and membership assignment. Build teacher/class management, atomic pupil issuance, printing/export and reports. Existing pupil codes cannot be recovered from their stored hashes.
+    npm ci --prefix cyberscot/tests
+    node --test cyberscot/server/tests/*.test.mjs
+    python -m unittest discover -s cyberscot/server/tests -v
+    npm test --prefix cyberscot/tests
 
-Add integration tests using a test D1 database and synthetic accounts: token expiry/replay, email enumeration, session revocation, cross-school access denial, unauthorised exports, concurrent issuance/capacity, retained evidence and pupil progress regressions. SQL structure tests alone do not establish API security or D1 runtime compatibility.
+13 JavaScript tests plus two Python tests pass. Coverage includes verification before account creation, expiry/replay, concurrent redemption, reset invalidation, logout/revocation, origin blocking, throttling, provider failure, safe page token handling, legacy pupil data preservation, stale-save conflicts and capacity enforcement with reads/writes still allowed at 400. Existing pupil UI/progress tests pass in mock API mode.
 
-Before deployment, export and verify a production D1 backup, retain the old Worker deployment, apply migrations to a test database and run tests. Deploy a verified Worker and frontend together; increment displayed application version only for a completed release. Verify live behaviour. Roll back application/Worker changes without dropping additive tables or overwriting new pupil progress. Never revert unrelated HomeHub work.
+Cloudflare runtime check: install Miniflare 5.20261208.1 in a separate development tools directory, then run:
 
-## Email adapter checkpoint
+    node cyberscot/server/tests/runtime-check.mjs /path/to/node_modules/miniflare/dist/src/index.js
 
-Server-only email.mjs implements Resend transactional sending with a fixed sender and HTTPS account-link origin, single-recipient messages, idempotency keys, a timeout and redacted failure handling. Four mocked tests pass; no real emails have been sent. Run `node --test cyberscot/server/tests/email.test.mjs`. API reference checked 13 December 2026: https://resend.com/docs/api-reference/emails/send-email
+Passed using workerd 1.20261208.1: real local D1 migrations, scrypt, token completion, login/session and replay rejection. Uses synthetic data, no outgoing email. This does not measure production plan CPU limits or email deliverability. Standard SQLite test adapter does not replace this runtime check.
 
-This adapter is NOT yet wired into a Worker route and must not be deployed alone. The linked teacher-account.html page is not implemented yet. Before enabling sending, implement the page and token endpoints, enforce 30-minute expiry and single use server-side, add safe retry behaviour using the same request identifier, and turn off email link/open tracking for account tokens. Provider acceptance is not delivery confirmation. The next live test requires a deployed integrated Worker and one explicitly agreed recipient; do not send messages to the approval list.
+References checked 13 December 2026:
+- https://resend.com/docs/api-reference/emails/send-email
+- https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+
+## Remaining v0.4 work and release gates
+
+Build central school/admin provisioning and approvals, teacher/class management, permission-enforced pupil issuance, bulk export/print, progress reports and inactivity controls. Add comprehensive cross-school API tests; current /staff/me only returns active assigned schools and no pupil data. Confirm email delivery to Glow, reset delivery, link tracking disabled, rate-budget behaviour, browser/device support, accessibility and security review. Resolve timing differences and evaluate stronger admin authentication before public exposure.
+
+Before production: back up and verify D1 export, retain current Worker deployment, deploy to a test Worker/database with separate secrets, import approved eligibility data privately, configure cleanup trigger, run integration tests, and measure password CPU/latency/concurrency on the actual plan. Obtain an explicit test recipient before sending email. Do not message the 327-person list.
+
+Only deploy completed/verified release code to production. Keep the authentication feature disabled until prerequisites pass. Once the full v0.4 release is ready, update visible app versions/changelog and verify live deployment. Roll back Worker/site without dropping additive tables or restoring a stale database over new pupil progress. Preserve unrelated HomeHub changes.
