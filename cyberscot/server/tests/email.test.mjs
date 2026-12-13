@@ -1,0 +1,48 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { sendAccountEmail } from '../email.mjs';
+const env = { RESEND_API_KEY: 'synthetic-secret' };
+const request = { email: 'Teacher@example.org', purpose: 'verify', token: 'a'.repeat(43), requestId: 'b'.repeat(32) };
+
+test('sends one recipient, fixed sender and origin, fragment token and idempotency key', async () => {
+  const result = await sendAccountEmail(env, request, async (url, options) => {
+    assert.equal(url, 'https://api.resend.com/emails');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.headers.Authorization, 'Bearer synthetic-secret');
+    assert.equal(options.headers['Idempotency-Key'], `cyberscot-verify-${request.requestId}`);
+    const payload = JSON.parse(options.body);
+    assert.deepEqual(payload.to, ['teacher@example.org']);
+    assert.equal(payload.from, 'CyberScot <no-reply@notifications.cybercloud9.com>');
+    const link = new URL(payload.text.split('\n')[2]);
+    assert.equal(link.origin, 'https://cybercloud9.com');
+    assert.equal(link.search, '');
+    assert.equal(new URLSearchParams(link.hash.slice(1)).get('token'), request.token);
+    return Response.json({ id: 'test-message' });
+  });
+  assert.deepEqual(result, { accepted: true, id: 'test-message' });
+});
+
+test('rejects bad input and missing configuration without calling the provider', async () => {
+  const forbidden = () => { throw new Error('Provider must not be called'); };
+  await assert.rejects(sendAccountEmail({}, request, forbidden), /EMAIL_NOT_CONFIGURED/);
+  for (const change of [{email:'a@example.org\nb@example.org'}, {purpose:'toString'}, {purpose:'invite'}, {token:'short'}, {requestId:''}]) {
+    await assert.rejects(sendAccountEmail(env, {...request,...change}, forbidden), /INVALID_EMAIL_REQUEST/);
+  }
+});
+
+test('provider failures never claim success or expose response details', async () => {
+  for (const status of [401,403,422,429,500]) {
+    await assert.rejects(sendAccountEmail(env, request, async () => new Response('sensitive-provider-detail', {status})),
+      { message: status === 429 ? 'EMAIL_RATE_LIMITED' : 'EMAIL_UNAVAILABLE' });
+  }
+  await assert.rejects(sendAccountEmail(env, request, async () => {throw new Error('sensitive-network-detail');}), {message:'EMAIL_UNAVAILABLE'});
+  await assert.rejects(sendAccountEmail(env, request, async () => Response.json({})), /EMAIL_UNAVAILABLE/);
+});
+
+test('password reset has a separate subject and idempotency namespace', async () => {
+  await sendAccountEmail(env, {...request,purpose:'reset'}, async (_, options) => {
+    assert.equal(JSON.parse(options.body).subject, 'Reset your CyberScot password');
+    assert.match(options.headers['Idempotency-Key'], /^cyberscot-reset-/);
+    return Response.json({id:'reset-test'});
+  });
+});
