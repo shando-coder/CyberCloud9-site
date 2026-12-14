@@ -1,0 +1,23 @@
+name: CyberScot staff authentication tests
+on:
+  pull_request:
+    paths:
+      - 'cyberscot/server/**'
+      - 'cyberscot/teacher-account.*'
+      - '.github/workflows/cyberscot-staff-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staff-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate JavaScript
+        run: node --check cyberscot/teacher-account.js
+      - name: Run isolated server regression tests
+        run: node --test cyberscot/server/tests/*.test.mjs
