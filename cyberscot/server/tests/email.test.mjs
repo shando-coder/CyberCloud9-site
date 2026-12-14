@@ -58,3 +58,14 @@ test('password reset has a separate subject and idempotency namespace', async ()
     assert.equal(calls, 1);
   }
 });
+
+test('staff invitation email has a seven-day expiry and verification fragment',async()=>{
+ await sendAccountEmail(env,{...request,invitation:true},async(_,options)=>{
+  const payload=JSON.parse(options.body);
+  assert.equal(payload.subject,'You have been invited to CyberScot');
+  assert.match(payload.text,/seven days/);
+  const link=new URL(payload.text.split('\n')[2]);
+  assert.equal(new URLSearchParams(link.hash.slice(1)).get('purpose'),'verify');
+  return Response.json({id:'invitation-test'});
+ });
+});
