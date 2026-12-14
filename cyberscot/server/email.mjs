@@ -7,9 +7,9 @@ const SUBJECTS = {
   reset: 'Reset your CyberScot password'
 };
 
-export async function sendAccountEmail(env, { email, purpose, token, requestId }, fetcher = fetch) {
+export async function sendAccountEmail(env, { email, purpose, token, requestId, invitation = false }, fetcher = fetch) {
   if (!env.RESEND_API_KEY) throw new Error('EMAIL_NOT_CONFIGURED');
-  if (!Object.hasOwn(SUBJECTS, purpose) ||
+  if ((invitation && purpose !== 'verify') || !Object.hasOwn(SUBJECTS, purpose) ||
       typeof email !== 'string' || email.length > 254 ||
       !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) ||
       typeof token !== 'string' || !/^[A-Za-z0-9_-]{43,128}$/.test(token) ||
@@ -21,7 +21,7 @@ export async function sendAccountEmail(env, { email, purpose, token, requestId }
   url.hash = new URLSearchParams({ purpose, token }).toString();
   const action = purpose === 'verify' ? 'verify your email address' : 'reset your password';
   const text = `Use this link to ${action} for CyberScot:\n\n${url.href}\n\n` +
-    'The link expires in 30 minutes and can be used once.\n\n' +
+    `The link expires in ${invitation ? 'seven days' : '30 minutes'} and can be used once.\n\n` +
     'If you did not request this, ignore this email. Do not share this link.\n\nCyberScot';
   let response;
   try {
@@ -35,7 +35,7 @@ export async function sendAccountEmail(env, { email, purpose, token, requestId }
         'Content-Type': 'application/json',
         'Idempotency-Key': `cyberscot-${purpose}-${requestId}`
       },
-      body: JSON.stringify({ from: FROM, to: [email.trim().toLowerCase()], subject: SUBJECTS[purpose], text })
+      body: JSON.stringify({ from: FROM, to: [email.trim().toLowerCase()], subject: invitation ? 'You have been invited to CyberScot' : SUBJECTS[purpose], text })
     });
   } catch {
     // Never bubble up request URLs, provider bodies, email addresses or secrets.
