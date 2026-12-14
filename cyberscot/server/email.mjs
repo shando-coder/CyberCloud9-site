@@ -27,7 +27,8 @@ export async function sendAccountEmail(env, { email, purpose, token, requestId }
   try {
     response = await fetcher('https://api.resend.com/emails', {
       method: 'POST',
-      redirect: 'error',
+      // Manual mode is supported at our compatibility date and never follows redirects.
+      redirect: 'manual',
       signal: AbortSignal.timeout(10000),
       headers: {
         Authorization: `Bearer ${env.RESEND_API_KEY}`,

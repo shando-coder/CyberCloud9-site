@@ -7,7 +7,7 @@ const request = { email: 'Teacher@example.org', purpose: 'verify', token: 'a'.re
 test('sends one recipient, fixed sender and origin, fragment token and idempotency key', async () => {
   const result = await sendAccountEmail(env, request, async (url, options) => {
     assert.equal(url, 'https://api.resend.com/emails');
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     assert.equal(options.headers.Authorization, 'Bearer synthetic-secret');
     assert.equal(options.headers['Idempotency-Key'], `cyberscot-verify-${request.requestId}`);
     const payload = JSON.parse(options.body);
@@ -45,4 +45,16 @@ test('password reset has a separate subject and idempotency namespace', async ()
     assert.match(options.headers['Idempotency-Key'], /^cyberscot-reset-/);
     return Response.json({id:'reset-test'});
   });
+});
+
+ test('rejects every redirect without following it or exposing provider details', async () => {
+  for (const status of [301,302,303,307,308]) {
+    let calls = 0;
+    await assert.rejects(sendAccountEmail(env, request, async (_, options) => {
+      calls++;
+      assert.equal(options.redirect, 'manual');
+      return new Response('private detail', {status, headers:{Location:'https://example.org/elsewhere'}});
+    }), {message:'EMAIL_UNAVAILABLE'});
+    assert.equal(calls, 1);
+  }
 });
