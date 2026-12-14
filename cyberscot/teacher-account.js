@@ -6,7 +6,7 @@
  const status=message=>{$('status').textContent=message;};
  const config={
   login:['Sign in','Enter your CyberScot account details. This is not your Glow password.','Sign in'],
-  register:['Create an account','We will email a verification link to your approved address. You will choose your password after opening it.','Send verification link'],
+  register:['Create an account','We will email a verification link to your Glow or existing approved school address. You will choose your password after opening it.','Send verification link'],
   'reset-request':['Reset your password','Enter your account email address to request a reset link.','Send reset link'],
   complete:['Choose your password','Use 15–128 characters. A few unrelated words make a memorable passphrase.','Save password']
  };
@@ -22,7 +22,7 @@
  async function api(path,body,method='POST'){
   const response=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(session?{Authorization:`Bearer ${session}`}:{})},
    ...(method==='POST'?{body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
-  if(response.status===404)throw new Error('Teacher accounts are not connected yet. The Cloudflare account service still needs to be deployed.');
+  if(response.status===404)throw new Error('The account service could not be reached. Please try again shortly.');
   const data=await response.json();if(!response.ok)throw new Error(data.error||'Please try again.');return data;
  }
  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{if(busy)return;setMode(button.dataset.mode);status('');}));

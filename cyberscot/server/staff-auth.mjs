@@ -2,6 +2,14 @@ import { sendAccountEmail } from './email.mjs';
 import { hashPassword, validPassword, verifyPassword } from './passwords.mjs';
 const ORIGINS = new Set(['https://cybercloud9.com','https://www.cybercloud9.com']);
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+// Exact Glow domains observed in the owner-provided Teams export. No wildcard matching.
+const GLOW_DOMAINS = new Set(['glow.sch.uk','glow.ac.uk','glow.gov.uk',
+  'glowmail.org.uk','glow.ea.glasgow.sch.uk','glow.orkneyschools.org.uk']);
+export function isGlowEmail(value) {
+  if (typeof value !== 'string') return false;
+  const email=value.trim().toLowerCase();
+  return email.length<=254 && EMAIL.test(email) && GLOW_DOMAINS.has(email.split('@')[1]);
+}
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const GENERIC = { message: 'If this email is eligible, a link will arrive shortly. Check your junk folder too.' };
 const randomToken = () => {
@@ -114,6 +122,12 @@ export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.fl
     }
     if(!env.RESEND_API_KEY) return reply({error:'Email service is not available. Please try later.'},503);
     const purpose=path==='/staff/register'?'verify':'reset';
+    if(purpose==='verify' && isGlowEmail(email) && !account) {
+      // Automatic eligibility only; account creation still requires mailbox verification.
+      // Never overwrite an existing revocation or owner-approved entry.
+      await db.prepare('INSERT INTO staff_allowlist(email_hash,source,approved_at) VALUES(?,?,?) ON CONFLICT(email_hash) DO NOTHING')
+        .bind(emailHash,'glow-domain-self-registration',new Date(now*1000).toISOString()).run();
+    }
     if(!await eligible(db,emailHash) || account?.disabled_at || (purpose==='verify' ? !!account : !account?.verified_at)) return reply(GENERIC,202);
     if(await limited(db,`mail:${emailHash}`,1,60,now)) return reply(GENERIC,202);
     // Budget reserves headroom within Resend's current 100/day free tier.

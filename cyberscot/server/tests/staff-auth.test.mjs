@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { handleStaff, sha } from '../staff-auth.mjs';
+import { handleStaff, sha, isGlowEmail } from '../staff-auth.mjs';
 import { D1 } from './d1-local.mjs';
 async function setup() {
  const DB=new D1();
@@ -21,6 +21,29 @@ async function setup() {
  return {env,outbox,call,email,advance:s=>{now+=s;},DB};
 }
 const password='A unique long test passphrase 123';
+test('Glow eligibility matches exact domains, not names or lookalike suffixes',()=>{
+ for(const domain of ['glow.sch.uk','glow.ac.uk','glow.gov.uk','glowmail.org.uk','glow.ea.glasgow.sch.uk','glow.orkneyschools.org.uk'])
+  assert.equal(isGlowEmail(` Person@${domain.toUpperCase()} `),true);
+ for(const email of ['glow@example.org','a@glow.sch.uk.evil.org','a@fakeglow.sch.uk','a@sub.glow.sch.uk','a@@glow.sch.uk','a@northlan.org.uk','@glow.sch.uk'])
+  assert.equal(isGlowEmail(email),false);
+});
+test('new Glow mailbox registers without approval, still verifies, and revocation persists',async()=>{
+ const t=await setup();t.email='new.user@glow.sch.uk';
+ await register(t);
+ const login=await t.call('/staff/login',{email:t.email,password});
+ assert.equal(login.status,200);
+ assert.deepEqual((await t.call('/staff/me',{},login.body.token)).body.schools,[]);
+ t.DB.db.exec("UPDATE staff_allowlist SET revoked_at='now'");
+ assert.equal((await t.call('/staff/me',{},login.body.token)).status,401);
+ const before=t.outbox.length;t.advance(901);
+ await t.call('/staff/register',{email:t.email});
+ assert.equal(t.outbox.length,before);
+ // Even a revoked mailbox with no account must not be re-enabled by self-registration.
+ const blocked='blocked@glow.sch.uk';
+ await t.DB.prepare('INSERT INTO staff_allowlist VALUES(?,?,?,?)').bind(await sha(blocked),'test','now','now').run();
+ await t.call('/staff/register',{email:blocked});
+ assert.equal(t.outbox.length,before);
+});
 async function register(t) {
  assert.equal((await t.call('/staff/register',{email:t.email})).status,202);
  assert.equal((await t.call('/staff/complete',{token:t.outbox.at(-1).token,password})).status,200);
