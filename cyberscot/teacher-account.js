@@ -6,7 +6,8 @@
  const status=message=>{$('status').textContent=message;};
  const config={
   login:['Sign in','Enter your CyberScot account details. This is not your Glow password.','Sign in'],
-  register:['Create an account','We will email a verification link to your Glow or existing approved school address. You will choose your password after opening it.','Send verification link'],
+  register:['Create an account','Already approved? Request a verification link. If you are new to CyberScot, request staff approval first.','Send verification link'],
+  'request-approval':['Request staff approval','Enter your school details. An administrator must independently confirm that you are a member of staff before you can register.','Request approval'],
   'reset-request':['Reset your password','Enter your account email address to request a reset link.','Send reset link'],
   complete:['Choose your password','Use 15–128 characters. A few unrelated words make a memorable passphrase.','Save password']
  };
@@ -14,6 +15,8 @@
   mode=next;const [title,instructions,button]=config[mode];
   $('form-title').textContent=title;$('instructions').textContent=instructions;$('submit').textContent=button;
   $('email-field').hidden=mode==='complete';$('email').required=mode!=='complete';
+  const approval=mode==='request-approval';
+  $('approval-fields').hidden=!approval;$('approval-school').disabled=!approval;$('approval-school').required=approval;$('approval-confirm').disabled=!approval;$('approval-confirm').required=approval;
   const needsPassword=['login','complete'].includes(mode);
   $('password-field').hidden=!needsPassword;$('password').required=needsPassword;
   $('password').autocomplete=mode==='complete'?'new-password':'current-password';$('password').value='';
@@ -30,13 +33,17 @@
   event.preventDefault();if(busy)return;
   if(mode==='complete'&&([...$('password').value].length<15||[...$('password').value].length>128)){status('Choose a password of 15–128 characters.');return;}
   busy=true;$('submit').disabled=true;status('Please wait…');
-  const body=mode==='complete'?{token:linkToken,password:$('password').value}:{email:$('email').value,...(mode==='login'?{password:$('password').value}:{})};
+  const body=mode==='complete'?{token:linkToken,password:$('password').value}:{email:$('email').value,...(mode==='login'?{password:$('password').value}:mode==='request-approval'?{schoolName:$('approval-school').value,confirmStaff:$('approval-confirm').checked}:{})};
   try{
    const data=await api('/staff/'+mode,body);
    if(mode==='login'){
     session=data.token;const me=await api('/staff/me',null,'GET');
     $('identity').textContent=me.email;$('schools').replaceChildren();
     for(const school of me.schools){const li=document.createElement('li');li.textContent=school.name;$('schools').append(li);}
+    const authorised=me.schools.filter(s=>s.role==='school_admin');
+    $('invite-school').replaceChildren();
+    for(const school of authorised){const option=document.createElement('option');option.value=school.id;option.textContent=school.name;$('invite-school').append(option);}
+    $('invite-form').hidden=authorised.length===0;
     $('no-schools').hidden=me.schools.length>0;$('signed-in').hidden=false;$('account-form').hidden=true;$('choices').hidden=true;
     status('You are signed in. For privacy, refreshing this page will sign you out.');
    }else if(mode==='complete'){linkToken='';setMode('login');status(data.message);}
@@ -44,10 +51,17 @@
   }catch(error){status(error.name==='TimeoutError'||error instanceof TypeError?'Connection interrupted. Please try again.':error.message);}
   finally{$('password').value='';busy=false;$('submit').disabled=false;}
  });
+ $('invite-form').addEventListener('submit',async event=>{
+  event.preventDefault();if(busy||!session)return;
+  busy=true;$('invite-submit').disabled=true;status('Sending invitation…');
+  try{const data=await api('/staff/invite',{email:$('invite-email').value,schoolId:$('invite-school').value,confirmStaff:$('invite-confirm').checked});status(data.message);$('invite-email').value='';$('invite-confirm').checked=false;}
+  catch(error){status(error.message);}
+  finally{busy=false;$('invite-submit').disabled=false;}
+ });
  $('logout').addEventListener('click',async()=>{
-  $('logout').disabled=true;try{await api('/staff/logout',{});status('Signed out.');}
+  if(busy)return;$('logout').disabled=true;try{await api('/staff/logout',{});status('Signed out.');}
   catch{status('Signed out on this page. The server could not be reached; its session will expire automatically.');}
-  finally{session='';$('signed-in').hidden=true;$('account-form').hidden=false;$('choices').hidden=false;$('logout').disabled=false;setMode('login');}
+  finally{session='';$('invite-form').hidden=true;$('invite-email').value='';$('invite-confirm').checked=false;$('signed-in').hidden=true;$('account-form').hidden=false;$('choices').hidden=false;$('logout').disabled=false;setMode('login');}
  });
  const fragment=new URLSearchParams(location.hash.slice(1));
  if(fragment.has('token')){
