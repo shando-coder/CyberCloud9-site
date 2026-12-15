@@ -1,3 +1,25 @@
-.account{max-width:720px;margin:2rem auto;padding:1.5rem}.account form,.account section{padding:1.5rem;border:1px solid #d7cfe4;border-radius:16px;background:#fff}.account label{display:block;font-weight:600;margin:1rem 0 .4rem}.account input{box-sizing:border-box;width:100%;padding:.8rem;border:1px solid #79658f;border-radius:8px;font:inherit}.account button{padding:.8rem 1rem;border:1px solid #54367d;border-radius:8px;background:#54367d;color:white;font:inherit;cursor:pointer}.account button:disabled{opacity:.6;cursor:wait}.account form button{margin-top:1.2rem}.choices{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.5rem 0}.choices button[aria-pressed=false]{background:white;color:#54367d}.account :focus-visible{outline:3px solid #176b9e;outline-offset:3px}.development{padding:1rem;background:#fff4d8;border-radius:8px}#status{min-height:1.5em;white-space:pre-wrap}[hidden]{display:none!important}
-
-.account input[type=checkbox]{width:auto;margin-right:.45rem;vertical-align:middle}.account select{box-sizing:border-box;width:100%;padding:.8rem;border:1px solid #79658f;border-radius:8px;font:inherit}.account #invite-form{margin:1rem 0}
+.account{max-width:720px;margin:2rem auto;padding:1.5rem}
+.account-card{padding:1.5rem;border:1px solid #d7cfe4;border-radius:16px;background:#fff}
+.account-intro h1{margin-top:0}
+.account-intro p{margin-bottom:0}
+.account-guidance{margin-top:1.2rem}
+.account-guidance section{padding:1rem 0;border-top:1px solid #e8e3ed}
+.account-guidance h2{font-size:1rem;margin:0 0 .65rem}
+.account-guidance p{margin:.4rem 0 0}
+.account .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:1.2rem 0 .75rem}
+.account button{min-height:44px;padding:.8rem 1rem;border:1px solid #54367d;border-radius:8px;background:#54367d;color:white;font:inherit;cursor:pointer}
+.account .choices button{width:100%}
+.account .choices button[aria-pressed=false]{background:white;color:#54367d}
+.account button:disabled{opacity:.6;cursor:wait}
+.account form{margin-top:1.25rem;padding:1.25rem 0 0;border-top:1px solid #e8e3ed}
+.account #signed-in{margin-top:1.25rem;padding:1.25rem;border:1px solid #d7cfe4;border-radius:12px}
+.account label{display:block;font-weight:600;margin:1rem 0 .4rem}
+.account input,.account select{box-sizing:border-box;width:100%;padding:.8rem;border:1px solid #79658f;border-radius:8px;font:inherit}
+.account input[type=checkbox]{width:auto;margin-right:.45rem;vertical-align:middle}
+.account form button{margin-top:1.2rem}
+.account :focus-visible{outline:3px solid #176b9e;outline-offset:3px}
+.account-password-note{color:#5b5363;font-size:.95rem;margin:.7rem 0 0}
+#status{min-height:1.5em;white-space:pre-wrap}
+#invite-form{margin:1rem 0}
+[hidden]{display:none!important}
+@media(max-width:520px){.account{padding:1rem;margin:1rem auto}.account-card{padding:1.1rem}.account .choices{grid-template-columns:1fr}}
