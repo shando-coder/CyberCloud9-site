@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="./entry.css?v=0.3"><link rel="stylesheet" href="./teacher-account.css?v=0.4-test.1">
 <script src="./teacher-account.js?v=0.4-test.1" defer></script>
 </head>
-<body class="teachers"><header><a href="./">CyberScot</a><a href="./teachers.html">Teacher resources</a><span class="revision">v0.4-test.3</span></header>
+<body class="teachers"><header><a href="./">CyberScot</a><a href="./teachers.html">Teacher resources</a><span class="revision">v0.4-test.4</span></header>
 <main class="account"><h1>Your teacher account</h1>
-<p>Use your approved school email address and a separate CyberScot password. New staff need approval or an invitation.</p>
-<p class="development">Teacher account testing is open. Approved staff can register directly. Other school staff can request approval or use an invitation from an authorised colleague.</p>
+<p>Use your school or college email address and a separate CyberScot password.</p>
+<p class="development"><strong>Are you a CyberFirst Group member?</strong> If your email address is on the approved list, choose Create an account to register. If it is not, request administrator approval. Staff who are not on the approved list need administrator approval before registering. An authorised school administrator can also invite a colleague.</p>
 <div id="choices" class="choices" aria-label="Account options">
 <button type="button" data-mode="login" aria-pressed="true">Sign in</button>
 <button type="button" data-mode="register" aria-pressed="false">Create an account</button>
@@ -25,6 +25,6 @@
 <div id="password-field"><label for="password">CyberScot password</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required></div>
 <button id="submit" type="submit">Sign in</button></form>
 <p id="status" role="status" aria-live="polite" tabindex="-1"></p>
-<section id="signed-in" hidden><h2>Signed in</h2><p id="identity"></p><h3>Your schools</h3><ul id="schools"></ul><p id="no-schools" hidden>Your account is active. Your school membership must be confirmed by an administrator.</p><form id="invite-form" hidden><h3>Invite a colleague</h3><p>Invite only verified members of staff at your school. The invitation is valid for seven days.</p><label for="invite-school">School</label><select id="invite-school" required></select><label for="invite-email">Colleague’s Glow email</label><input id="invite-email" type="email" maxlength="254" required><label><input type="checkbox" id="invite-confirm" required> I have confirmed the recipient is a member of staff at this school.</label><button id="invite-submit" type="submit">Send invitation</button></form><p>Class management will be added in the next development stage.</p><button id="logout" type="button">Sign out</button></section>
+<section id="signed-in" hidden><h2>Signed in</h2><p id="identity"></p><h3>Your schools</h3><ul id="schools"></ul><p id="no-schools" hidden>Your account is active. Your school membership must be confirmed by an administrator.</p><form id="invite-form" hidden><h3>Invite a colleague</h3><p>Invite only verified members of staff at your school. The invitation is valid for seven days.</p><label for="invite-school">School</label><select id="invite-school" required></select><label for="invite-email">Colleague’s school or college email</label><input id="invite-email" type="email" maxlength="254" required><label><input type="checkbox" id="invite-confirm" required> I have confirmed the recipient is a member of staff at this school.</label><button id="invite-submit" type="submit">Send invitation</button></form><p>Class management will be added in the next development stage.</p><button id="logout" type="button">Sign out</button></section>
 <noscript>Enable JavaScript to use teacher accounts.</noscript>
 </main></body></html>
