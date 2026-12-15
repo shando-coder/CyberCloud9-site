@@ -2,11 +2,11 @@
 (() => {
  const API='https://cyberscot-progress-api.iain-shand.workers.dev';
  const $=id=>document.getElementById(id);
- let mode='login',linkToken='',session='',busy=false;
+ let mode='',linkToken='',session='',busy=false;
  const status=message=>{$('status').textContent=message;};
  const config={
   login:['Sign in','Enter your CyberScot account details. This is not your Glow password.','Sign in'],
-  register:['Create an account','If you are a CyberFirst Group member, your email address is already on the approved list. Create an account here to receive a verification link. If you are not a member of the CyberFirst Group, you will need administrator approval before you can register.','Send verification link'],
+  register:['Create an account','If you are a CyberFirst Group member, your email address should already be approved. Select Create an account to register using your educational email address. If your email is not approved yet, request staff approval and an administrator will review your request.','Send verification link'],
   'request-approval':['Request staff approval','Enter your school details. An administrator will check that you are a member of staff. You cannot register until your request is approved.','Request approval'],
   'reset-request':['Reset your password','Enter your account email address to request a reset link.','Send reset link'],
   complete:['Choose your password','Use 15–128 characters. A few unrelated words make a memorable passphrase.','Save password']
@@ -14,6 +14,7 @@
  function setMode(next){
   mode=next;const [title,instructions,button]=config[mode];
   $('form-title').textContent=title;$('instructions').textContent=instructions;$('submit').textContent=button;
+  $('account-form').hidden=false;
   $('email-field').hidden=mode==='complete';$('email').required=mode!=='complete';
   const approval=mode==='request-approval';
   $('approval-fields').hidden=!approval;$('approval-school').disabled=!approval;$('approval-school').required=approval;$('approval-confirm').disabled=!approval;$('approval-confirm').required=approval;
@@ -28,7 +29,9 @@
   if(response.status===404)throw new Error('The account service could not be reached. Please try again shortly.');
   const data=await response.json();if(!response.ok)throw new Error(data.error||'Please try again.');return data;
  }
- document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{if(busy)return;setMode(button.dataset.mode);status('');}));
+ document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+  if(busy)return;setMode(button.dataset.mode);status('');$('form-title').focus();
+ }));
  $('account-form').addEventListener('submit',async event=>{
   event.preventDefault();if(busy)return;
   if(mode==='complete'&&([...$('password').value].length<15||[...$('password').value].length>128)){status('Choose a password of 15–128 characters.');return;}
