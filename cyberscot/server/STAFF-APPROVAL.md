@@ -37,11 +37,11 @@ AND a.revoked_at IS NULL AND a.source<>'glow-domain-self-registration');
 A previously revoked original or otherwise explicitly revoked account is not automatically restored. Investigate separately. Reject by changing only the request status and reviewed_at, never granting eligibility. Notify approved staff through an independently confirmed channel, asking them to register. Do not grant school membership based solely on the entered school name. Confirm affiliation independently and provision it separately; only explicitly designated school administrators may invite. The school directory, school provisioning UI and central approval UI remain outstanding.
 
 ## Deployment gates
-1. Temporarily disable staff authentication using STAFF_AUTH_ENABLED=false until the patch passes; pupil endpoints remain unaffected. Back up D1 and retain a known-safe Worker build.
+1. Back up the production D1 database and record the current Worker version. Keep the current staff-auth setting enabled throughout this release; do not rotate or replace existing secrets, DB bindings, or configuration.
 2. Run the existing Node tests (Node 22.13+): `node --test cyberscot/server/tests/*.test.mjs`. Run the Miniflare runtime check and UI/pupil regressions using the server README.
-3. Apply migration 0003 to an isolated copy first; check original individually approved entries and pupil records are unchanged. Apply it to production only if not already applied; test.3 installations need no new migration.
-4. Deploy the complete Worker with all its modules, the existing DB binding and secrets. Publish the matching teacher pages. Re-enable staff authentication only after confirming the new Worker version and migration.
-5. Verify one existing approved teacher can register/login/reset, an unknown Glow address gets no registration email, an old quarantined link fails, and a verified school administrator can invite a synthetic authorised colleague. Confirm no cross-school or pupil regression. No bulk emails to the original staff list.
-6. Do not roll back to unrestricted Glow self-registration. Disable staff authentication instead if the new build fails.
+3. Do not apply a migration for this release. Confirm migration 0003 is already present and preserve the approved staff rows, pupil codes, progress and save versions.
+4. Deploy the complete Worker with all modules and the existing DB binding, secrets and configuration unchanged. Keep STAFF_AUTH_ENABLED=true. Publish the matching teacher account page and script.
+5. Run isolated regression and Miniflare runtime tests with synthetic data. Smoke-test the live site and Worker without sending real email or changing staff records. Confirm registration remains restricted to individually approved accounts and authorised invitations, and confirm pupil routes still work. Do not send bulk emails.
+6. If any release check fails, do not merge or deploy. Never roll back to unrestricted Glow self-registration.
 
 No new live email or production migration is performed by the branch commits. Review request-data retention and privacy with WCS before wider deployment.
