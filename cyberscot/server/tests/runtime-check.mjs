@@ -11,7 +11,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:"cyberscot-test
 try {
  const db=await mf.getD1Database('DB');
  await db.prepare("CREATE TABLE pupil_progress(code_hash TEXT PRIMARY KEY,data TEXT NOT NULL DEFAULT '{}',version INTEGER NOT NULL DEFAULT 0,updated_at TEXT NOT NULL)").run();
- for(const name of ['0001_teacher_foundation.sql','0002_staff_auth.sql']){
+ for(const name of ['0001_teacher_foundation.sql','0002_staff_auth.sql','0003_staff_approval.sql']){
   const sql=readFileSync(root+'migrations/'+name,'utf8').replace(/--[^\n]*/g,'');
   for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean)) await db.prepare(statement).run();
  }

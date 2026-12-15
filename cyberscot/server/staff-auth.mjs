@@ -2,7 +2,7 @@ import { sendAccountEmail } from './email.mjs';
 import { hashPassword, validPassword, verifyPassword } from './passwords.mjs';
 const ORIGINS = new Set(['https://cybercloud9.com','https://www.cybercloud9.com']);
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-// Exact Glow domains observed in the owner-provided Teams export. No wildcard matching.
+// Known Glow domains identify eligible request addresses, NOT staff roles.
 const GLOW_DOMAINS = new Set(['glow.sch.uk','glow.ac.uk','glow.gov.uk',
   'glowmail.org.uk','glow.ea.glasgow.sch.uk','glow.orkneyschools.org.uk']);
 export function isGlowEmail(value) {
@@ -42,8 +42,29 @@ async function limited(db,key,limit,seconds,now) {
   return !result;
 }
 async function eligible(db,emailHash) {
-  return !!await db.prepare('SELECT email_hash FROM staff_allowlist WHERE email_hash=? AND revoked_at IS NULL').bind(emailHash).first();
+  return !!await db.prepare('SELECT email_hash FROM staff_allowlist WHERE email_hash=? AND revoked_at IS NULL AND source<>\'glow-domain-self-registration\'').bind(emailHash).first();
 }
+// An invitation is redeemable only while its issuer remains a verified, approved
+// school administrator in the active school. An existing eligibility decision
+// (including a revocation) must never be silently overwritten by an invitation.
+const CLAIMABLE = `(
+ (NOT EXISTS(SELECT 1 FROM staff_invitations i WHERE i.token_hash=staff_tokens.token_hash)
+  AND EXISTS(SELECT 1 FROM staff_allowlist a WHERE a.email_hash=staff_tokens.email_hash
+    AND a.revoked_at IS NULL AND a.source<>'glow-domain-self-registration'))
+ OR (staff_tokens.purpose='verify' AND EXISTS(
+  SELECT 1 FROM staff_invitations i
+  JOIN school_staff m ON m.school_id=i.school_id AND m.staff_id=i.inviter_id
+  JOIN schools sc ON sc.id=i.school_id
+  JOIN staff_accounts a ON a.id=i.inviter_id
+  JOIN staff_allowlist al ON al.email_hash=i.inviter_email_hash
+  WHERE i.token_hash=staff_tokens.token_hash AND i.email_hash=staff_tokens.email_hash
+   AND i.expires_at>? AND i.revoked_at IS NULL AND i.redeemed_at IS NULL
+   AND m.role='school_admin' AND m.revoked_at IS NULL AND sc.status='active'
+   AND a.disabled_at IS NULL AND a.verified_at IS NOT NULL
+   AND al.revoked_at IS NULL AND al.source<>'glow-domain-self-registration'
+   AND NOT EXISTS(SELECT 1 FROM staff_allowlist e WHERE e.email_hash=i.email_hash)
+  ))
+)`;
 export async function sessionAccount(db,bearer,now) {
   if (!TOKEN.test(bearer)) return null;
   const account=await db.prepare(`SELECT a.id,a.email FROM staff_sessions s JOIN staff_accounts a ON a.id=s.staff_id
@@ -76,7 +97,7 @@ export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.fl
       return reply({email:account.email,schools:memberships.results});
     }
     if(request.method!=='POST') return reply({error:'Method not allowed'},405);
-    if(!['/staff/register','/staff/reset-request','/staff/complete','/staff/login','/staff/logout'].includes(path)) return reply({error:'Not found'},404);
+    if(!['/staff/register','/staff/reset-request','/staff/complete','/staff/login','/staff/logout','/staff/request-approval','/staff/invite'].includes(path)) return reply({error:'Not found'},404);
     if(path==='/staff/logout') {
       if(TOKEN.test(bearer)) await db.prepare('DELETE FROM staff_sessions WHERE token_hash=?').bind(await sha(bearer)).run();
       return reply({ok:true});
@@ -87,12 +108,12 @@ export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.fl
     if(path==='/staff/complete') {
       if(typeof body.token!=='string' || !TOKEN.test(body.token) || !validPassword(body.password)) return reply({error:'Use the email link and a password of 15–128 characters.'},400);
       const tokenHash=await sha(body.token);
-      const row=await db.prepare('SELECT * FROM staff_tokens WHERE token_hash=? AND claim_id IS NULL AND expires_at>?').bind(tokenHash,now).first();
-      if(!row || !await eligible(db,row.email_hash)) return reply({error:'This link has expired or has already been used. Request a new link.'},400);
+      const row=await db.prepare(`SELECT * FROM staff_tokens WHERE token_hash=? AND claim_id IS NULL AND expires_at>? AND ${CLAIMABLE}`).bind(tokenHash,now,now).first();
+      if(!row) return reply({error:'This link has expired or has already been used. Request a new link.'},400);
       const passwordHash=hashPassword(body.password),claim=randomToken(),accountId=crypto.randomUUID(),timestamp=new Date(now*1000).toISOString();
       const claimSQL=db.prepare(`UPDATE staff_tokens SET claim_id=? WHERE token_hash=? AND claim_id IS NULL AND expires_at>?
-        AND EXISTS(SELECT 1 FROM staff_allowlist WHERE email_hash=staff_tokens.email_hash AND revoked_at IS NULL)`)
-        .bind(claim,tokenHash,now);
+        AND ${CLAIMABLE}`)
+        .bind(claim,tokenHash,now,now);
       const update=row.purpose==='verify'
         ? db.prepare(`INSERT INTO staff_accounts(id,email,password_hash,verified_at,created_at)
           SELECT ?,email,?,?,? FROM staff_tokens WHERE token_hash=? AND claim_id=?
@@ -101,7 +122,25 @@ export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.fl
           AND password_hash=(SELECT credential_hash FROM staff_tokens WHERE token_hash=? AND claim_id=?)`)
           .bind(passwordHash,row.email,tokenHash,claim);
       // D1 batch is transactional; unique claim prevents concurrent redemption/replay.
-      const results=await db.batch([claimSQL,update]);
+      const statements=[claimSQL,update];
+      if(row.purpose==='verify') {
+        // Grant eligibility and school membership only if this transaction actually
+        // created the account and claimed its valid invitation.
+        statements.push(db.prepare(`INSERT INTO staff_allowlist(email_hash,source,approved_at)
+          SELECT i.email_hash,'school-invitation',? FROM staff_invitations i
+          JOIN staff_tokens t ON t.token_hash=i.token_hash
+          JOIN staff_accounts a ON a.id=? AND a.email=t.email
+          WHERE t.token_hash=? AND t.claim_id=?`).bind(timestamp,accountId,tokenHash,claim));
+        statements.push(db.prepare(`INSERT INTO school_staff(school_id,staff_id,role,granted_at)
+          SELECT i.school_id,a.id,'teacher',? FROM staff_invitations i
+          JOIN staff_tokens t ON t.token_hash=i.token_hash
+          JOIN staff_accounts a ON a.id=? AND a.email=t.email
+          WHERE t.token_hash=? AND t.claim_id=?`).bind(timestamp,accountId,tokenHash,claim));
+        statements.push(db.prepare(`UPDATE staff_invitations SET redeemed_at=? WHERE token_hash=?
+          AND EXISTS(SELECT 1 FROM staff_tokens t JOIN staff_accounts a ON a.id=? AND a.email=t.email
+          WHERE t.token_hash=staff_invitations.token_hash AND t.claim_id=?)`).bind(now,tokenHash,accountId,claim));
+      }
+      const results=await db.batch(statements);
       if(results[1].meta.changes!==1) return reply({error:'This link is no longer valid. Request a new link.'},400);
       // Session queries compare their credential snapshot; reset invalidates old sessions immediately.
       await db.prepare('DELETE FROM staff_sessions WHERE staff_id IN (SELECT id FROM staff_accounts WHERE email=?)').bind(row.email).run();
@@ -120,14 +159,50 @@ export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.fl
         .bind(await sha(session),account.id,account.password_hash,now+8*3600).run();
       return reply({token:session,expiresAt:now+8*3600});
     }
+    if(path==='/staff/request-approval') {
+      // A request is not eligibility. No account, verification token or email is
+      // created. Store only an explicit staff request for private operator review.
+      const school=typeof body.schoolName==='string'?body.schoolName.trim():'';
+      if(!school || school.length>160 || body.confirmStaff!==true)
+        return reply({error:'Enter your school and confirm you are a member of staff.'},400);
+      if(isGlowEmail(email) && !await eligible(db,emailHash)) {
+        await db.prepare(`INSERT INTO staff_approval_requests(email_hash,email,school_name,requested_at)
+          VALUES(?,?,?,?) ON CONFLICT(email_hash) DO NOTHING`).bind(emailHash,email,school,now).run();
+      }
+      return reply({message:'If your request is eligible, an administrator will review it. You cannot sign in until approved.'},202);
+    }
+    if(path==='/staff/invite') {
+      const inviter=await sessionAccount(db,bearer,now);
+      if(!inviter) return reply({error:'Please sign in again.'},401);
+      const schoolId=typeof body.schoolId==='string'?body.schoolId:'';
+      const membership=await db.prepare(`SELECT m.school_id FROM school_staff m JOIN schools s ON s.id=m.school_id
+        WHERE m.staff_id=? AND m.school_id=? AND m.role='school_admin' AND m.revoked_at IS NULL AND s.status='active'`)
+        .bind(inviter.id,schoolId).first();
+      if(!membership) return reply({error:'Only authorised school administrators may invite staff.'},403);
+      if(body.confirmStaff!==true || !isGlowEmail(email)) return reply({error:'Confirm the recipient is school staff and use their Glow email.'},400);
+      if(!env.RESEND_API_KEY) return reply({error:'Email service is not available. Please try later.'},503);
+      const generic={message:'If the colleague is eligible, an invitation will be sent. Existing or revoked accounts must be reviewed by an administrator.'};
+      if(account || await db.prepare('SELECT email_hash FROM staff_allowlist WHERE email_hash=?').bind(emailHash).first()) return reply(generic,202);
+      if(await limited(db,`invite:${inviter.id}`,10,86400,now)) return reply({error:'Daily invitation limit reached.'},429);
+      if(await limited(db,`mail:${emailHash}`,1,60,now)) return reply(generic,202);
+      if(await limited(db,'mail:global',90,86400,now)) return reply({error:'Email limit reached. Please try tomorrow.'},503);
+      const token=randomToken(),tokenHash=await sha(token),expires=now+7*86400;
+      await db.batch([
+        db.prepare(`INSERT INTO staff_tokens(token_hash,email,email_hash,purpose,expires_at,created_at)
+          VALUES(?,?,?,'verify',?,?)`).bind(tokenHash,email,emailHash,expires,now),
+        db.prepare(`INSERT INTO staff_invitations(token_hash,email_hash,school_id,inviter_id,inviter_email_hash,expires_at,created_at)
+          VALUES(?,?,?,?,?,?,?)`).bind(tokenHash,emailHash,schoolId,inviter.id,await sha(inviter.email),expires,now)
+      ]);
+      try { await send(env,{email,purpose:'verify',token,requestId:randomToken(),invitation:true}); }
+      catch {
+        await db.batch([db.prepare('DELETE FROM staff_tokens WHERE token_hash=?').bind(tokenHash),
+          db.prepare('UPDATE staff_invitations SET revoked_at=? WHERE token_hash=?').bind(now,tokenHash)]);
+        return reply({error:'Could not send the invitation. Please try again later.'},503);
+      }
+      return reply(generic,202);
+    }
     if(!env.RESEND_API_KEY) return reply({error:'Email service is not available. Please try later.'},503);
     const purpose=path==='/staff/register'?'verify':'reset';
-    if(purpose==='verify' && isGlowEmail(email) && !account) {
-      // Automatic eligibility only; account creation still requires mailbox verification.
-      // Never overwrite an existing revocation or owner-approved entry.
-      await db.prepare('INSERT INTO staff_allowlist(email_hash,source,approved_at) VALUES(?,?,?) ON CONFLICT(email_hash) DO NOTHING')
-        .bind(emailHash,'glow-domain-self-registration',new Date(now*1000).toISOString()).run();
-    }
     if(!await eligible(db,emailHash) || account?.disabled_at || (purpose==='verify' ? !!account : !account?.verified_at)) return reply(GENERIC,202);
     if(await limited(db,`mail:${emailHash}`,1,60,now)) return reply(GENERIC,202);
     // Budget reserves headroom within Resend's current 100/day free tier.

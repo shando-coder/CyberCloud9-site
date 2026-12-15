@@ -6,7 +6,7 @@ import { D1 } from './d1-local.mjs';
 async function setup() {
  const DB=new D1();
  DB.db.exec("PRAGMA foreign_keys=ON; CREATE TABLE pupil_progress(code_hash TEXT PRIMARY KEY,data TEXT,version INTEGER,updated_at TEXT); INSERT INTO pupil_progress VALUES('legacy','{}',8,'before');");
- for(const name of ['0001_teacher_foundation.sql','0002_staff_auth.sql']) DB.db.exec(readFileSync(new URL(`../migrations/${name}`,import.meta.url),'utf8'));
+ for(const name of ['0001_teacher_foundation.sql','0002_staff_auth.sql','0003_staff_approval.sql']) DB.db.exec(readFileSync(new URL(`../migrations/${name}`,import.meta.url),'utf8'));
  const email='teacher@example.org';
  await DB.prepare('INSERT INTO staff_allowlist VALUES(?,?,?,NULL)').bind(await sha(email),'test','now').run();
  const env={DB,RESEND_API_KEY:'test-only',STAFF_AUTH_ENABLED:'true'},outbox=[];
@@ -27,22 +27,75 @@ test('Glow eligibility matches exact domains, not names or lookalike suffixes',(
  for(const email of ['glow@example.org','a@glow.sch.uk.evil.org','a@fakeglow.sch.uk','a@sub.glow.sch.uk','a@@glow.sch.uk','a@northlan.org.uk','@glow.sch.uk'])
   assert.equal(isGlowEmail(email),false);
 });
-test('new Glow mailbox registers without approval, still verifies, and revocation persists',async()=>{
- const t=await setup();t.email='new.user@glow.sch.uk';
+test('unknown Glow and pupil domains do not confer eligibility; explicit request is pending',async()=>{
+ const t=await setup(),email='new.pupil@glow.sch.uk';
+ assert.equal((await t.call('/staff/register',{email})).status,202);
+ assert.equal(t.outbox.length,0);
+ assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_allowlist').get().n,1);
+ assert.equal((await t.call('/staff/request-approval',{email,schoolName:'Example school',confirmStaff:true})).status,202);
+ assert.equal(t.DB.db.prepare('SELECT status FROM staff_approval_requests').get().status,'pending');
+ assert.equal(t.outbox.length,0);
+ assert.equal((await t.call('/staff/login',{email,password})).status,401);
+ assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_accounts').get().n,0);
+});
+test('previous domain-only grant and outstanding token cannot confer eligibility',async()=>{
+ const t=await setup(),email='previous@glow.sch.uk',token='x'.repeat(43),hash=await sha(email);
+ await t.DB.prepare('INSERT INTO staff_allowlist VALUES(?,?,?,NULL)').bind(hash,'glow-domain-self-registration','now').run();
+ await t.DB.prepare("INSERT INTO staff_tokens(token_hash,email,email_hash,purpose,expires_at,created_at) VALUES(?,?,?,'verify',?,?)").bind(await sha(token),email,hash,2000001800,2000000000).run();
+ assert.equal((await t.call('/staff/complete',{token,password})).status,400);
+ await t.call('/staff/register',{email});
+ assert.equal(t.outbox.length,0);
+ t.DB.db.exec(readFileSync(new URL('../migrations/0003_staff_approval.sql',import.meta.url),'utf8'));
+ assert.ok(t.DB.db.prepare('SELECT revoked_at FROM staff_allowlist WHERE email_hash=?').get(hash).revoked_at);
+ assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_tokens').get().n,0);
+ assert.equal(t.DB.db.prepare('SELECT version FROM pupil_progress').get().version,8);
+});
+test('manually approved unknown staff still verify email before account creation',async()=>{
+ const t=await setup(); t.email='new.teacher@glow.sch.uk';
+ await t.call('/staff/request-approval',{email:t.email,schoolName:'Example school',confirmStaff:true});
+ await t.DB.prepare('INSERT INTO staff_allowlist VALUES(?,?,?,NULL)').bind(await sha(t.email),'administrator-approved','now').run();
  await register(t);
- const login=await t.call('/staff/login',{email:t.email,password});
+ assert.equal((await t.call('/staff/login',{email:t.email,password})).status,200);
+});
+async function schoolAdmin(t){
+ await register(t);t.advance(901);
+ const session=(await t.call('/staff/login',{email:t.email,password})).body.token;
+ const id=t.DB.db.prepare('SELECT id FROM staff_accounts WHERE email=?').get(t.email).id;
+ t.DB.db.exec("INSERT INTO schools(id,name,status,created_at) VALUES('a','School A','active','now'),('b','School B','active','now')");
+ await t.DB.prepare("INSERT INTO school_staff(school_id,staff_id,role,granted_at) VALUES('a',?,'school_admin','now')").bind(id).run();
+ return session;
+}
+test('only authorised school administrators can invite; redemption assigns teacher to correct school once',async()=>{
+ const t=await setup(),session=await schoolAdmin(t),email='invited@glow.sch.uk';
+ const body={email,schoolId:'a',confirmStaff:true};
+ assert.equal((await t.call('/staff/invite',body)).status,401);
+ assert.equal((await t.call('/staff/invite',{...body,schoolId:'b'},session)).status,403);
+ assert.equal((await t.call('/staff/invite',body,session)).status,202);
+ assert.equal(t.outbox.at(-1).invitation,true);
+ const token=t.outbox.at(-1).token;
+ assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_accounts').get().n,1);
+ assert.equal((await t.call('/staff/complete',{token,password})).status,200);
+ assert.equal((await t.call('/staff/complete',{token,password})).status,400);
+ const login=await t.call('/staff/login',{email,password});
  assert.equal(login.status,200);
- assert.deepEqual((await t.call('/staff/me',{},login.body.token)).body.schools,[]);
- t.DB.db.exec("UPDATE staff_allowlist SET revoked_at='now'");
- assert.equal((await t.call('/staff/me',{},login.body.token)).status,401);
- const before=t.outbox.length;t.advance(901);
- await t.call('/staff/register',{email:t.email});
- assert.equal(t.outbox.length,before);
- // Even a revoked mailbox with no account must not be re-enabled by self-registration.
- const blocked='blocked@glow.sch.uk';
- await t.DB.prepare('INSERT INTO staff_allowlist VALUES(?,?,?,?)').bind(await sha(blocked),'test','now','now').run();
- await t.call('/staff/register',{email:blocked});
- assert.equal(t.outbox.length,before);
+ const me=await t.call('/staff/me',{},login.body.token);
+ assert.equal(me.body.schools.length,1);
+ assert.equal(me.body.schools[0].id,'a');
+ assert.equal(me.body.schools[0].role,'teacher');
+ assert.equal((await t.call('/staff/invite',{email:'other@glow.sch.uk',schoolId:'a',confirmStaff:true},login.body.token)).status,403);
+});
+test('invitation expires and cannot be redeemed after inviter membership revoked',async()=>{
+ const t=await setup(),session=await schoolAdmin(t);
+ await t.call('/staff/invite',{email:'expired@glow.sch.uk',schoolId:'a',confirmStaff:true},session);
+ const expired=t.outbox.at(-1).token;
+ await t.call('/staff/invite',{email:'revoked@glow.sch.uk',schoolId:'a',confirmStaff:true},session);
+ const revoked=t.outbox.at(-1).token;
+ t.DB.db.exec("UPDATE school_staff SET revoked_at='now'");
+ assert.equal((await t.call('/staff/complete',{token:revoked,password})).status,400);
+ t.DB.db.exec("UPDATE school_staff SET revoked_at=NULL");
+ t.advance(7*86400+1);
+ assert.equal((await t.call('/staff/complete',{token:expired,password})).status,400);
+ assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_accounts').get().n,1);
 });
 async function register(t) {
  assert.equal((await t.call('/staff/register',{email:t.email})).status,202);
