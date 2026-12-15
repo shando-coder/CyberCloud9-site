@@ -2,13 +2,16 @@ import { sendAccountEmail } from './email.mjs';
 import { hashPassword, validPassword, verifyPassword } from './passwords.mjs';
 const ORIGINS = new Set(['https://cybercloud9.com','https://www.cybercloud9.com']);
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
-// Known Glow domains identify eligible request addresses, NOT staff roles.
+// Educational domains identify eligible request addresses, NOT staff roles.
 const GLOW_DOMAINS = new Set(['glow.sch.uk','glow.ac.uk','glow.gov.uk',
   'glowmail.org.uk','glow.ea.glasgow.sch.uk','glow.orkneyschools.org.uk']);
-export function isGlowEmail(value) {
+export function isEducationEmail(value) {
   if (typeof value !== 'string') return false;
   const email=value.trim().toLowerCase();
-  return email.length<=254 && EMAIL.test(email) && GLOW_DOMAINS.has(email.split('@')[1]);
+  if(email.length>254 || !EMAIL.test(email)) return false;
+  const domain=email.split('@')[1];
+  const validLabels=domain.split('.').every(label=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label));
+  return validLabels && (GLOW_DOMAINS.has(domain) || domain.endsWith('.ac.uk') || domain.endsWith('.sch.uk'));
 }
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const GENERIC = { message: 'If this email is eligible, a link will arrive shortly. Check your junk folder too.' };
@@ -165,7 +168,7 @@ export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.fl
       const school=typeof body.schoolName==='string'?body.schoolName.trim():'';
       if(!school || school.length>160 || body.confirmStaff!==true)
         return reply({error:'Enter your school and confirm you are a member of staff.'},400);
-      if(isGlowEmail(email) && !await eligible(db,emailHash)) {
+      if(isEducationEmail(email) && !await eligible(db,emailHash)) {
         await db.prepare(`INSERT INTO staff_approval_requests(email_hash,email,school_name,requested_at)
           VALUES(?,?,?,?) ON CONFLICT(email_hash) DO NOTHING`).bind(emailHash,email,school,now).run();
       }
@@ -179,7 +182,7 @@ export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.fl
         WHERE m.staff_id=? AND m.school_id=? AND m.role='school_admin' AND m.revoked_at IS NULL AND s.status='active'`)
         .bind(inviter.id,schoolId).first();
       if(!membership) return reply({error:'Only authorised school administrators may invite staff.'},403);
-      if(body.confirmStaff!==true || !isGlowEmail(email)) return reply({error:'Confirm the recipient is school staff and use their Glow email.'},400);
+      if(body.confirmStaff!==true || !isEducationEmail(email)) return reply({error:'Confirm the recipient is school staff and use their school or college email.'},400);
       if(!env.RESEND_API_KEY) return reply({error:'Email service is not available. Please try later.'},503);
       const generic={message:'If the colleague is eligible, an invitation will be sent. Existing or revoked accounts must be reviewed by an administrator.'};
       if(account || await db.prepare('SELECT email_hash FROM staff_allowlist WHERE email_hash=?').bind(emailHash).first()) return reply(generic,202);
