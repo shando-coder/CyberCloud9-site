@@ -33,3 +33,17 @@
 - Full in-app EPG and additional licensed broadcaster playback subject to provider compatibility; separate Windows TV prototype remains experimental.
 - Widget resizing, accessibility, real-device visual QA and incremental rendering improvements.
 - A proper PIN/admin access boundary requires a suitable authenticated backend; no cosmetic PIN claimed as security.
+
+## v0.181 — RC1 outstanding acceptance tests (15 December 2026)
+
+Carry forward the v0.180 checkpoint (44 of 50 passed, six outstanding); do not repeat already-passed checks except targeted regression tests for changed behaviour. The eight previously passed music/voice command checks remain recorded as passed. Do not count the new checks as passed until tested on the live household devices.
+
+New v0.181 checks:
+- [ ] On the Surface, say “Play Teenage Fanclub” (including recognition as “Teenage Fan Club”): the established artist should play on the default HomeHub-Surface speaker without a clarification prompt.
+- [ ] Say “Play Teenage Fanclub in the kitchen”: confirm the correct artist and kitchen speaker; check that explicitly requested songs (e.g. “Alright by Supergrass”) still work and genuinely ambiguous results ask for clarification.
+- [ ] Confirm a short high-pitched cue when listening starts and a short low-pitched cue when listening ends, including manual stop and automatic speech detection. Cues must be local to the Surface, not sent to Spotify or Echo devices; no duplicate bleeps or recognised cue noise.
+- [ ] Confirm Ask HomeHub returns to ready after speaking or stopping speech; the next voice request should work without a reload.
+
+Existing outstanding work remains open, including Sky Sports playback, Fire TV checks, and household reliability monitoring (including Spotify transfers and recovery after idle periods). Existing schedule: Sky Sports/Fire TV checks 16 December; household reliability 16–22 December; review 22 December; backup and proposed RC1 23 December, subject to test results.
+
+Developer checks: full inline JavaScript syntax compiled successfully; ten mocked music selection cases and kitchen target parsing passed. Real Spotify search ranking, actual playback, audible cues, and speech UI behaviour are unverified until live testing. No permissions, device configuration or updater changes.
