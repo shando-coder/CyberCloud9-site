@@ -30,6 +30,16 @@ test('registration sends email only and does not collect a password',async()=>{
  assert.deepEqual(JSON.parse(p.requests[0].options.body),{email:'teacher@example.org'});
  assert.equal(p.doc.getElementById('status').textContent,'Check your email.');p.dom.window.close();
 });
+test('registration wording distinguishes CyberFirst approved members from staff needing approval',()=>{
+ const p=page();
+ assert.match(p.doc.querySelector('.development').textContent,/CyberFirst Group member/);
+ assert.match(p.doc.querySelector('.development').textContent,/request administrator approval/i);
+ p.doc.querySelector('[data-mode=register]').click();
+ assert.match(p.doc.getElementById('instructions').textContent,/CyberFirst Group approved list/);
+ p.doc.querySelector('[data-mode=request-approval]').click();
+ assert.match(p.doc.getElementById('instructions').textContent,/cannot register until your request is approved/i);
+ p.dom.window.close();
+});
 test('malformed link is removed and does not trigger a request',()=>{
  const p=page('#purpose=verify&token=bad');
  assert.equal(p.dom.window.location.hash,'');assert.equal(p.requests.length,0);
