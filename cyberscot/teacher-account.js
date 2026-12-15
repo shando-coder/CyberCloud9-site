@@ -6,7 +6,7 @@
  const status=message=>{$('status').textContent=message;};
  const config={
   login:['Sign in','Enter your CyberScot account details. This is not your Glow password.','Sign in'],
-  register:['Create an account','If your email is on the CyberFirst Group approved list, request a verification link here. If it is not, request administrator approval first.','Send verification link'],
+  register:['Create an account','If you are a CyberFirst Group member, your email address is already on the approved list. Create an account here to receive a verification link. If you are not a member of the CyberFirst Group, you will need administrator approval before you can register.','Send verification link'],
   'request-approval':['Request staff approval','Enter your school details. An administrator will check that you are a member of staff. You cannot register until your request is approved.','Request approval'],
   'reset-request':['Reset your password','Enter your account email address to request a reset link.','Send reset link'],
   complete:['Choose your password','Use 15–128 characters. A few unrelated words make a memorable passphrase.','Save password']
