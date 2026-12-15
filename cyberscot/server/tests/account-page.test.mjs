@@ -32,10 +32,10 @@ test('registration sends email only and does not collect a password',async()=>{
 });
 test('registration wording distinguishes CyberFirst approved members from staff needing approval',()=>{
  const p=page();
- assert.match(p.doc.querySelector('.development').textContent,/CyberFirst Group member/);
- assert.match(p.doc.querySelector('.development').textContent,/request administrator approval/i);
+ assert.match(p.doc.querySelector('.development').textContent,/Your email address is already on the approved list/);
+ assert.match(p.doc.querySelector('.development').textContent,/not a member of the CyberFirst Group, you will need administrator approval before you can register/i);
  p.doc.querySelector('[data-mode=register]').click();
- assert.match(p.doc.getElementById('instructions').textContent,/CyberFirst Group approved list/);
+ assert.match(p.doc.getElementById('instructions').textContent,/your email address is already on the approved list/);
  p.doc.querySelector('[data-mode=request-approval]').click();
  assert.match(p.doc.getElementById('instructions').textContent,/cannot register until your request is approved/i);
  p.dom.window.close();
