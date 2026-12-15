@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { handleStaff, sha, isGlowEmail } from '../staff-auth.mjs';
+import { handleStaff, sha, isEducationEmail } from '../staff-auth.mjs';
 import { D1 } from './d1-local.mjs';
 async function setup() {
  const DB=new D1();
@@ -21,14 +21,14 @@ async function setup() {
  return {env,outbox,call,email,advance:s=>{now+=s;},DB};
 }
 const password='A unique long test passphrase 123';
-test('Glow eligibility matches exact domains, not names or lookalike suffixes',()=>{
- for(const domain of ['glow.sch.uk','glow.ac.uk','glow.gov.uk','glowmail.org.uk','glow.ea.glasgow.sch.uk','glow.orkneyschools.org.uk'])
-  assert.equal(isGlowEmail(` Person@${domain.toUpperCase()} `),true);
- for(const email of ['glow@example.org','a@glow.sch.uk.evil.org','a@fakeglow.sch.uk','a@sub.glow.sch.uk','a@@glow.sch.uk','a@northlan.org.uk','@glow.sch.uk'])
-  assert.equal(isGlowEmail(email),false);
+test('Education eligibility accepts school and college suffixes and existing exact Glow domains',()=>{
+ for(const domain of ['glow.sch.uk','glow.ac.uk','glow.gov.uk','glowmail.org.uk','glow.ea.glasgow.sch.uk','glow.orkneyschools.org.uk','ea365.n-ayrshire.sch.uk','college.ac.uk','sub.school.sch.uk','fakeglow.sch.uk','sub.glow.sch.uk'])
+  assert.equal(isEducationEmail(` Person@${domain.toUpperCase()} `),true);
+ for(const email of ['glow@example.org','a@glow.sch.uk.evil.org','a@evilac.uk','a@ac.uk','a@sch.uk','a@school.sch.uk.evil.org','a@.sch.uk','a@bad..ac.uk','a@-bad.ac.uk','a@hotmail.com','a@@glow.sch.uk','a@northlan.org.uk','@glow.sch.uk'])
+  assert.equal(isEducationEmail(email),false);
 });
 test('unknown Glow and pupil domains do not confer eligibility; explicit request is pending',async()=>{
- const t=await setup(),email='new.pupil@glow.sch.uk';
+ const t=await setup(),email='new.pupil@school.sch.uk';
  assert.equal((await t.call('/staff/register',{email})).status,202);
  assert.equal(t.outbox.length,0);
  assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_allowlist').get().n,1);
@@ -51,7 +51,7 @@ test('previous domain-only grant and outstanding token cannot confer eligibility
  assert.equal(t.DB.db.prepare('SELECT version FROM pupil_progress').get().version,8);
 });
 test('manually approved unknown staff still verify email before account creation',async()=>{
- const t=await setup(); t.email='new.teacher@glow.sch.uk';
+ const t=await setup(); t.email='new.teacher@college.ac.uk';
  await t.call('/staff/request-approval',{email:t.email,schoolName:'Example school',confirmStaff:true});
  await t.DB.prepare('INSERT INTO staff_allowlist VALUES(?,?,?,NULL)').bind(await sha(t.email),'administrator-approved','now').run();
  await register(t);
@@ -66,7 +66,7 @@ async function schoolAdmin(t){
  return session;
 }
 test('only authorised school administrators can invite; redemption assigns teacher to correct school once',async()=>{
- const t=await setup(),session=await schoolAdmin(t),email='invited@glow.sch.uk';
+ const t=await setup(),session=await schoolAdmin(t),email='invited@school.sch.uk';
  const body={email,schoolId:'a',confirmStaff:true};
  assert.equal((await t.call('/staff/invite',body)).status,401);
  assert.equal((await t.call('/staff/invite',{...body,schoolId:'b'},session)).status,403);
