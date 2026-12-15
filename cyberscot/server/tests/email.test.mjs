@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sendAccountEmail } from '../email.mjs';
+import { sendAccountEmail, sendApprovalDigest } from '../email.mjs';
 const env = { RESEND_API_KEY: 'synthetic-secret' };
 const request = { email: 'Teacher@example.org', purpose: 'verify', token: 'a'.repeat(43), requestId: 'b'.repeat(32) };
 
@@ -68,4 +68,31 @@ test('staff invitation email has a seven-day expiry and verification fragment',a
   assert.equal(new URLSearchParams(link.hash.slice(1)).get('purpose'),'verify');
   return Response.json({id:'invitation-test'});
  });
+});
+
+test('approval digest email is sent to the configured reviewer with one batch review link',async()=>{
+ let sent;
+ const result=await sendApprovalDigest({RESEND_API_KEY:'test-key'},{
+  email:'Iain_Shand@hotmail.com',date:'2026-07-10',count:3,
+  reviewUrl:'https://cyberscot-progress-api.iain-shand.workers.dev/staff/approval-review?token=abc.def',
+  idempotencyKey:'2026-07-10'
+ },async(url,options)=>{sent={url,options};return Response.json({id:'email-test'});});
+ assert.deepEqual(result,{accepted:true,id:'email-test'});
+ assert.equal(sent.url,'https://api.resend.com/emails');
+ assert.equal(sent.options.headers['Idempotency-Key'],'cyberscot-approval-digest-2026-07-10');
+ const body=JSON.parse(sent.options.body);
+ assert.deepEqual(body.to,['iain_shand@hotmail.com']);
+ assert.match(body.subject,/2026-07-10/);
+ assert.match(body.text,/3 pending CyberScot staff request/);
+ assert.match(body.html,/Review and approve requests/);
+ assert.match(body.html,/approval-review\\?token=abc\\.def/);
+});
+test('approval digest rejects a non-Worker review destination before sending',async()=>{
+ let attempted=false;
+ await assert.rejects(()=>sendApprovalDigest({RESEND_API_KEY:'test-key'},{
+  email:'iain@example.org',date:'2026-07-10',count:1,
+  reviewUrl:'https://evil.example/staff/approval-review?token=abc.def',
+  idempotencyKey:'2026-07-10'
+ },async()=>{attempted=true;return Response.json({id:'bad'});}),/INVALID_APPROVAL_DIGEST_URL/);
+ assert.equal(attempted,false);
 });
