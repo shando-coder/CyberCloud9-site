@@ -170,7 +170,7 @@ test('approval email link is read-only until the single batch confirmation is su
  const get=await handleStaff(new Request(url),t.env,{now:2000000001});
  assert.equal(get.status,200);
  const page=await get.text();
- assert.match(page,/new.teacher@college\\.ac\\.uk/);
+ assert.match(page,/new.teacher@college\.ac\.uk/);
  assert.match(page,/Approve all 1 requests/);
  assert.equal(t.DB.db.prepare('SELECT status FROM staff_approval_requests').get().status,'pending');
  assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_allowlist').get().n,1);
@@ -216,7 +216,7 @@ test('daily digest runs at 9am London time and rolls post-midnight requests to t
  assert.equal(sent[0].count,1);
  await runScheduled({scheduledTime:Date.parse('2026-07-10T08:00:00Z')},t.env,{send});
  assert.equal(sent.length,1);
- await t.DB.prepare(\"UPDATE staff_approval_requests SET status='approved' WHERE email_hash=?\").bind(await sha(before)).run();
+ await t.DB.prepare("UPDATE staff_approval_requests SET status='approved' WHERE email_hash=?").bind(await sha(before)).run();
  await runScheduled({scheduledTime:Date.parse('2026-07-11T08:00:00Z')},t.env,{send});
  assert.equal(sent.length,2);
  assert.equal(sent[1].date,'2026-07-11');
