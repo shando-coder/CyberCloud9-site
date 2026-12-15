@@ -1,6 +1,6 @@
 # CyberScot v0.4 development — teacher authentication checkpoint
 
-15 December 2026. The v0.4-test.4 release includes teacher account registration and school/college email eligibility; it does not include the planned teacher dashboard. No production database migration or real email send is part of this release.
+15 December 2026. The v0.4-test.5 release includes teacher account registration and school/college email eligibility; it does not include the planned teacher dashboard. No production database migration or real email send is part of this release.
 
 ## Confirmed configuration and decisions
 
@@ -56,4 +56,4 @@ Build central school/admin provisioning and approvals, teacher/class management,
 
 Before production: back up and verify D1 export, retain current Worker deployment, deploy to a test Worker/database with separate secrets, import approved eligibility data privately, configure cleanup trigger, run integration tests, and measure password CPU/latency/concurrency on the actual plan. Obtain an explicit test recipient before sending email. Do not message the 327-person list.
 
-Deploy only after the isolated regression suite and Miniflare runtime check pass. For v0.4-test.4, preserve the existing Cloudflare Worker configuration, DB binding, secrets and enabled staff authentication; do not run a migration or alter live staff, pupil or progress records. Verify the published teacher page and Worker after deployment. Roll back Worker/site without dropping tables or restoring a stale database over new pupil progress. Preserve unrelated HomeHub changes.
+Deploy only after the isolated regression suite and Miniflare runtime check pass. For v0.4-test.5, preserve the existing Cloudflare Worker configuration, DB binding, secrets and enabled staff authentication; do not run a migration or alter live staff, pupil or progress records. Verify the published teacher page and Worker after deployment. Roll back Worker/site without dropping tables or restoring a stale database over new pupil progress. Preserve unrelated HomeHub changes.
