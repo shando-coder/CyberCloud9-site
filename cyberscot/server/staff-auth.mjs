@@ -22,6 +22,99 @@ const randomToken = () => {
 export async function sha(value) {
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))), x=>x.toString(16).padStart(2,'0')).join('');
 }
+
+const APPROVAL_REVIEW_PATH='/staff/approval-review';
+function b64url(bytes) {
+ return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function fromB64url(value) {
+ if(typeof value!=='string'||!/^[A-Za-z0-9_-]+$/.test(value))return null;
+ try {
+  const raw=atob(value.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-value.length%4)%4));
+  return Uint8Array.from(raw,char=>char.charCodeAt(0));
+ } catch { return null; }
+}
+async function approvalSigningKey(secret,usages) {
+ if(typeof secret!=='string'||secret.length<32)throw new Error('APPROVAL_SIGNING_UNAVAILABLE');
+ const material=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('CyberScot approval review v1:'+secret));
+ return crypto.subtle.importKey('raw',material,{name:'HMAC',hash:'SHA-256'},false,usages);
+}
+export async function createApprovalReviewToken(cutoff,expiresAt,secret) {
+ if(!Number.isSafeInteger(cutoff)||!Number.isSafeInteger(expiresAt)||expiresAt<=cutoff||expiresAt>cutoff+72*3600)
+  throw new Error('INVALID_APPROVAL_WINDOW');
+ const payload=b64url(new TextEncoder().encode(JSON.stringify({v:1,cutoff,expiresAt})));
+ const key=await approvalSigningKey(secret,['sign']);
+ const signature=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(payload));
+ return payload+'.'+b64url(new Uint8Array(signature));
+}
+async function verifyApprovalReviewToken(token,secret,now) {
+ if(typeof token!=='string'||token.length>2048)return null;
+ const parts=token.split('.');
+ if(parts.length!==2)return null;
+ const signature=fromB64url(parts[1]),payloadBytes=fromB64url(parts[0]);
+ if(!signature||!payloadBytes)return null;
+ try {
+  const key=await approvalSigningKey(secret,['verify']);
+  if(!await crypto.subtle.verify('HMAC',key,signature,new TextEncoder().encode(parts[0])))return null;
+  const data=JSON.parse(new TextDecoder().decode(payloadBytes));
+  if(data.v!==1||!Number.isSafeInteger(data.cutoff)||!Number.isSafeInteger(data.expiresAt)||
+     data.cutoff>=now||data.expiresAt<=now||data.expiresAt>data.cutoff+72*3600)return null;
+  return data;
+ } catch { return null; }
+}
+const htmlEscape=value=>String(value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[char]));
+function reviewPage(title,content,status=200) {
+ const html='<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+
+  htmlEscape(title)+' | CyberScot</title><style>body{font:16px system-ui,sans-serif;color:#29233b;background:#f7f5fa;margin:0;padding:1rem}.card{max-width:680px;margin:2rem auto;padding:1.5rem;background:#fff;border:1px solid #d7cfe4;border-radius:16px}h1{margin-top:0}li{margin:.8rem 0;padding-bottom:.8rem;border-bottom:1px solid #eee}button{padding:.85rem 1.1rem;border:0;border-radius:8px;background:#54367d;color:white;font:inherit;font-weight:600;cursor:pointer}@media(max-width:520px){.card{margin:.5rem auto;padding:1rem}}</style></head><body><main class="card"><h1>'+
+  htmlEscape(title)+'</h1>'+content+'</main></body></html>';
+ return new Response(html,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer',
+  'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});
+}
+function approvalReviewHTML(requests,token,cutoff) {
+ if(!requests.length)return reviewPage('No pending requests','<p>No pending requests remain in this digest. No changes were made.</p>');
+ const date=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',dateStyle:'long'}).format(new Date((cutoff+1)*1000));
+ const list=requests.map(row=>'<li><strong>'+htmlEscape(row.email)+'</strong><br>'+htmlEscape(row.school_name)+'<br><small>Requested '+
+  htmlEscape(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',dateStyle:'medium',timeStyle:'short'}).format(new Date(row.requested_at*1000)))+'</small></li>').join('');
+ const action='/staff/approval-review?token='+encodeURIComponent(token);
+ return reviewPage('Review teacher requests','<p>These '+requests.length+' request(s) were received before midnight UK time on '+htmlEscape(date)+
+  '. If they all look suitable, approve them together below. Opening this page has not approved anyone.</p><ul>'+list+
+  '</ul><form method="post" action="'+htmlEscape(action)+'"><button type="submit" name="approve_all" value="yes">Approve all '+requests.length+' requests</button></form>'+
+  '<p>Approved teachers can then create an account and verify their email address.</p>');
+}
+async function pendingApprovalRows(db,cutoff) {
+ const result=await db.prepare('SELECT email_hash,email,school_name,requested_at FROM staff_approval_requests WHERE status=? AND requested_at<=? ORDER BY requested_at,email_hash')
+  .bind('pending',cutoff).all();
+ return result.results;
+}
+async function handleApprovalReview(request,env,db,url,now) {
+ const token=url.searchParams.get('token')||'';
+ const claims=await verifyApprovalReviewToken(token,env.ADMIN_TOKEN,now);
+ if(!claims)return reviewPage('Approval link expired or invalid','<p>This link can no longer approve requests. A new daily email will contain the current pending requests.</p>',410);
+ if(request.method==='GET')return approvalReviewHTML(await pendingApprovalRows(db,claims.cutoff),token,claims.cutoff);
+ if(request.method!=='POST')return reviewPage('Method not allowed','<p>Open the approval email and use its review button.</p>',405);
+ if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/x-www-form-urlencoded'))
+  return reviewPage('Approval not completed','<p>Use the button on the review page to confirm approval.</p>',400);
+ const body=await request.text();
+ if(body.length>2048)return reviewPage('Approval not completed','<p>The request was too large. Open a fresh approval email.</p>',400);
+ const form=new URLSearchParams(body);
+ if(form.get('approve_all')!=='yes')return reviewPage('Approval not completed','<p>Use the approval button to confirm.</p>',400);
+ const pending=await pendingApprovalRows(db,claims.cutoff);
+ if(!pending.length)return approvalReviewHTML([],token,claims.cutoff);
+ const approvedAt=new Date(now*1000).toISOString(),statements=[];
+ for(const row of pending) {
+  statements.push(db.prepare("INSERT INTO staff_allowlist(email_hash,source,approved_at,revoked_at) "+
+   "SELECT email_hash,'administrator-approved',?,NULL FROM staff_approval_requests "+
+   "WHERE email_hash=? AND status='pending' AND requested_at<=? "+
+   "ON CONFLICT(email_hash) DO UPDATE SET source='administrator-approved',approved_at=excluded.approved_at,revoked_at=NULL")
+   .bind(approvedAt,row.email_hash,claims.cutoff));
+  statements.push(db.prepare("UPDATE staff_approval_requests SET status='approved',reviewed_at=? "+
+   "WHERE email_hash=? AND status='pending' AND requested_at<=?").bind(now,row.email_hash,claims.cutoff));
+ }
+ const results=await db.batch(statements);
+ const count=results.filter((result,index)=>index%2===1&&result.meta.changes===1).length;
+ return reviewPage('Requests approved','<p>'+count+' staff request(s) approved. Those teachers can now create a CyberScot account and verify their email.</p>');
+}
+
 async function jsonBody(request) {
   if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) throw new Error('BAD_REQUEST');
   if (!request.body) throw new Error('BAD_REQUEST');
@@ -80,18 +173,21 @@ export async function sessionAccount(db,bearer,now) {
 export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.floor(Date.now()/1000)}={}) {
   const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',
     'X-Content-Type-Options':'nosniff','Vary':'Origin'};
+  const url=new URL(request.url),path=url.pathname;
   const origin=request.headers.get('Origin');
+  const sameOriginReview=path===APPROVAL_REVIEW_PATH&&origin===url.origin;
   if(ORIGINS.has(origin)) Object.assign(headers,{'Access-Control-Allow-Origin':origin,
     'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'});
   const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
-  if(origin && !ORIGINS.has(origin)) return reply({error:'Origin not allowed'},403);
+  if(origin && (path===APPROVAL_REVIEW_PATH?!sameOriginReview:!ORIGINS.has(origin)))
+    return reply({error:'Origin not allowed'},403);
   if(request.method==='OPTIONS') return new Response(null,{status:204,headers});
   if(env.STAFF_AUTH_ENABLED!=='true') return reply({error:'Teacher accounts are not available yet.'},503);
   if(!env.DB) return reply({error:'Service unavailable'},503);
   const db=env.DB;
-  const path=new URL(request.url).pathname;
   const bearer=request.headers.get('Authorization')?.match(/^Bearer (.+)$/i)?.[1] || '';
   try {
+    if(path===APPROVAL_REVIEW_PATH)return await handleApprovalReview(request,env,db,url,now);
     if(path==='/staff/me' && request.method==='GET') {
       const account=await sessionAccount(db,bearer,now);
       if(!account) return reply({error:'Please sign in again.'},401);
