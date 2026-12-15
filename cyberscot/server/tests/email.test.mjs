@@ -85,7 +85,7 @@ test('approval digest email is sent to the configured reviewer with one batch re
  assert.match(body.subject,/2026-07-10/);
  assert.match(body.text,/3 pending CyberScot staff request/);
  assert.match(body.html,/Review and approve requests/);
- assert.match(body.html,/approval-review\\?token=abc\\.def/);
+ assert.match(body.html,/approval-review\?token=abc\.def/);
 });
 test('approval digest rejects a non-Worker review destination before sending',async()=>{
  let attempted=false;
