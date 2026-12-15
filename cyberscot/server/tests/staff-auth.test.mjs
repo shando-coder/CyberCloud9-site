@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { handleStaff, sha, isEducationEmail } from '../staff-auth.mjs';
+import { handleStaff, sha, isEducationEmail, createApprovalReviewToken } from '../staff-auth.mjs';
+import { runScheduled } from '../worker.mjs';
 import { D1 } from './d1-local.mjs';
 async function setup() {
  const DB=new D1();
@@ -9,7 +10,7 @@ async function setup() {
  for(const name of ['0001_teacher_foundation.sql','0002_staff_auth.sql','0003_staff_approval.sql']) DB.db.exec(readFileSync(new URL(`../migrations/${name}`,import.meta.url),'utf8'));
  const email='teacher@example.org';
  await DB.prepare('INSERT INTO staff_allowlist VALUES(?,?,?,NULL)').bind(await sha(email),'test','now').run();
- const env={DB,RESEND_API_KEY:'test-only',STAFF_AUTH_ENABLED:'true'},outbox=[];
+ const env={DB,RESEND_API_KEY:'test-only',ADMIN_TOKEN:'test-admin-secret-with-more-than-thirty-two-characters',STAFF_AUTH_ENABLED:'true'},outbox=[];
  let now=2000000000;
  const send=async(_,message)=>{outbox.push(message);return {accepted:true,id:'test'};};
  async function call(path,body={},token='',extra={}) {
@@ -159,4 +160,65 @@ test('provider failure removes undeliverable token and does not claim success',a
  {now:2000000000,send:async()=>{throw new Error('synthetic failure');}});
  assert.equal(response.status,503);
  assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_tokens').get().n,0);
+});
+
+test('approval email link is read-only until the single batch confirmation is submitted',async()=>{
+ const t=await setup(),email='new.teacher@college.ac.uk';
+ await t.call('/staff/request-approval',{email,schoolName:'Example school',confirmStaff:true});
+ const token=await createApprovalReviewToken(2000000000,2000003600,t.env.ADMIN_TOKEN);
+ const url='https://api.example.org/staff/approval-review?token='+encodeURIComponent(token);
+ const get=await handleStaff(new Request(url),t.env,{now:2000000001});
+ assert.equal(get.status,200);
+ const page=await get.text();
+ assert.match(page,/new.teacher@college\\.ac\\.uk/);
+ assert.match(page,/Approve all 1 requests/);
+ assert.equal(t.DB.db.prepare('SELECT status FROM staff_approval_requests').get().status,'pending');
+ assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_allowlist').get().n,1);
+ const post=await handleStaff(new Request(url,{method:'POST',headers:{Origin:'https://api.example.org','Content-Type':'application/x-www-form-urlencoded'},body:'approve_all=yes'}),t.env,{now:2000000020});
+ assert.equal(post.status,200);
+ assert.match(await post.text(),/1 staff request\\(s\\) approved/);
+ assert.equal(t.DB.db.prepare('SELECT status FROM staff_approval_requests').get().status,'approved');
+ assert.equal(t.DB.db.prepare('SELECT source FROM staff_allowlist WHERE email_hash=?').get(await sha(email)).source,'administrator-approved');
+ assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_accounts').get().n,0);
+ assert.equal((await t.call('/staff/register',{email})).status,202);
+ assert.equal(t.outbox.length,1);
+ const replay=await handleStaff(new Request(url,{method:'POST',headers:{Origin:'https://api.example.org','Content-Type':'application/x-www-form-urlencoded'},body:'approve_all=yes'}),t.env,{now:2000000030});
+ assert.match(await replay.text(),/No pending requests remain/);
+ assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_allowlist WHERE email_hash=?').get(await sha(email)).n,1);
+});
+test('approval review links expire, reject tampering, and only accept same-origin form actions',async()=>{
+ const t=await setup(),cutoff=2000000000,urlBase='https://api.example.org/staff/approval-review?token=';
+ const token=await createApprovalReviewToken(cutoff,cutoff+3600,t.env.ADMIN_TOKEN);
+ const expired=await handleStaff(new Request(urlBase+encodeURIComponent(token)),t.env,{now:cutoff+3600});
+ assert.equal(expired.status,410);
+ const valid=await createApprovalReviewToken(cutoff,cutoff+3600,t.env.ADMIN_TOKEN);
+ const tampered=valid.slice(0,-1)+(valid.endsWith('A')?'B':'A');
+ const invalid=await handleStaff(new Request(urlBase+encodeURIComponent(tampered)),t.env,{now:cutoff+1});
+ assert.equal(invalid.status,410);
+ const cross=await handleStaff(new Request(urlBase+encodeURIComponent(valid),{method:'POST',headers:{Origin:'https://cybercloud9.com','Content-Type':'application/x-www-form-urlencoded'},body:'approve_all=yes'}),t.env,{now:cutoff+1});
+ assert.equal(cross.status,403);
+});
+test('daily digest runs at 9am London time and rolls post-midnight requests to the following morning',async()=>{
+ const t=await setup(),sent=[];
+ const stamp=value=>Math.floor(Date.parse(value)/1000);
+ const before='before@school.sch.uk',after='after@college.ac.uk';
+ await t.DB.prepare('INSERT INTO staff_approval_requests(email_hash,email,school_name,requested_at) VALUES(?,?,?,?)')
+  .bind(await sha(before),before,'School Before Midnight',stamp('2026-07-09T22:59:00Z')).run();
+ await t.DB.prepare('INSERT INTO staff_approval_requests(email_hash,email,school_name,requested_at) VALUES(?,?,?,?)')
+  .bind(await sha(after),after,'College After Midnight',stamp('2026-07-09T23:01:00Z')).run();
+ t.env.APPROVAL_REVIEW_EMAIL='iain_shand@hotmail.com';
+ const send=async(_env,message)=>{sent.push(message);return {accepted:true,id:'test'};};
+ await runScheduled({scheduledTime:Date.parse('2026-07-10T07:00:00Z')},t.env,{send});
+ assert.equal(sent.length,0);
+ await runScheduled({scheduledTime:Date.parse('2026-07-10T08:00:00Z')},t.env,{send});
+ assert.equal(sent.length,1);
+ assert.equal(sent[0].date,'2026-07-10');
+ assert.equal(sent[0].count,1);
+ await runScheduled({scheduledTime:Date.parse('2026-07-10T08:00:00Z')},t.env,{send});
+ assert.equal(sent.length,1);
+ await t.DB.prepare(\"UPDATE staff_approval_requests SET status='approved' WHERE email_hash=?\").bind(await sha(before)).run();
+ await runScheduled({scheduledTime:Date.parse('2026-07-11T08:00:00Z')},t.env,{send});
+ assert.equal(sent.length,2);
+ assert.equal(sent[1].date,'2026-07-11');
+ assert.equal(sent[1].count,1);
 });
