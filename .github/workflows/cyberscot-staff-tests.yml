@@ -23,3 +23,7 @@ jobs:
         run: node --check cyberscot/teacher-account.js
       - name: Run isolated server regression tests
         run: node --test cyberscot/server/tests/*.test.mjs
+      - name: Install pinned Miniflare runtime
+        run: npm install --no-save --package-lock=false --prefix cyberscot/tests miniflare@5.20261208.1
+      - name: Run Cloudflare workerd and D1 runtime checks
+        run: node cyberscot/server/tests/runtime-check.mjs cyberscot/tests/node_modules/miniflare/dist/src/index.js
