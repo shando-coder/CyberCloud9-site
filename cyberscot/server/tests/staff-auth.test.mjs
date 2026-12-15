@@ -176,7 +176,7 @@ test('approval email link is read-only until the single batch confirmation is su
  assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_allowlist').get().n,1);
  const post=await handleStaff(new Request(url,{method:'POST',headers:{Origin:'https://api.example.org','Content-Type':'application/x-www-form-urlencoded'},body:'approve_all=yes'}),t.env,{now:2000000020});
  assert.equal(post.status,200);
- assert.match(await post.text(),/1 staff request\\(s\\) approved/);
+ assert.match(await post.text(),/1 staff request\(s\) approved/);
  assert.equal(t.DB.db.prepare('SELECT status FROM staff_approval_requests').get().status,'approved');
  assert.equal(t.DB.db.prepare('SELECT source FROM staff_allowlist WHERE email_hash=?').get(await sha(email)).source,'administrator-approved');
  assert.equal(t.DB.db.prepare('SELECT count(*) n FROM staff_accounts').get().n,0);
