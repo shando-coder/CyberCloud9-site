@@ -1,4 +1,5 @@
 import { sendAccountEmail } from './email.mjs';
+import { handleDashboard } from './dashboard.mjs';
 import { hashPassword, validPassword, verifyPassword } from './passwords.mjs';
 const ORIGINS = new Set(['https://cybercloud9.com','https://www.cybercloud9.com']);
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
@@ -185,6 +186,14 @@ export async function handleStaff(request,env,{send=sendAccountEmail,now=Math.fl
   if(env.STAFF_AUTH_ENABLED!=='true') return reply({error:'Teacher accounts are not available yet.'},503);
   if(!env.DB) return reply({error:'Service unavailable'},503);
   const db=env.DB;
+  const dashboardPaths=new Set(['/staff/dashboard','/staff/class','/staff/slips','/staff/export.csv','/staff/classes','/staff/classes/update','/staff/classes/archive','/staff/schools/allocation','/staff/pupils/generate','/staff/demo/setup']);
+  if(dashboardPaths.has(path)) {
+    const result=await handleDashboard(request,env,{sessionAccount,sha,now});
+    const responseHeaders=new Headers(result.headers);
+    if(ORIGINS.has(origin)) responseHeaders.set('Access-Control-Allow-Origin',origin);
+    responseHeaders.set('Vary','Origin');
+    return new Response(result.body,{status:result.status,headers:responseHeaders});
+  }
   const bearer=request.headers.get('Authorization')?.match(/^Bearer (.+)$/i)?.[1] || '';
   try {
     if(path===APPROVAL_REVIEW_PATH)return await handleApprovalReview(request,env,db,url,now);
