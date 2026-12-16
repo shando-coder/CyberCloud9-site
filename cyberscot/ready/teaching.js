@@ -121,7 +121,7 @@ const activityInstructions = {
 function taskPanel(missionId, stepIndex) {
   return '<section class="task-start"><h3>Now try it</h3><ol>'+
     activityInstructions[missionId][stepIndex].map(instruction=>'<li>'+instruction+'</li>').join('')+
-    '</ol><p>Answer all four questions, then select <strong>Check my decisions</strong>. You will receive feedback on the whole page. Read it before changing your choices and submitting again. Optional extensions are only for use when your teacher directs you.</p></section>';
+    '</ol><p>Answer all four questions, then select <strong>Check my decisions</strong>. You will receive feedback on the whole page. Read it before changing your choices and submitting again. Fancy an extra challenge? Try the optional bonus case, or continue when you are ready.</p></section>';
 }
 const lessonTakeaway = {
   vault: [
