@@ -3,7 +3,10 @@ on:
   pull_request:
     paths:
       - 'cyberscot/server/**'
-      - 'cyberscot/teacher-account.*'\n      - 'cyberscot/teacher-dashboard.*'\n      - 'cyberscot/ready/ready.js'\n      - 'cyberscot/vendor/**'
+      - 'cyberscot/teacher-account.*'
+      - 'cyberscot/teacher-dashboard.*'
+      - 'cyberscot/ready/ready.js'
+      - 'cyberscot/vendor/**'
       - '.github/workflows/cyberscot-staff-tests.yml'
   workflow_dispatch:
 permissions:
