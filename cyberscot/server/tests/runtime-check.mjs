@@ -31,12 +31,14 @@ try {
  response=await mf.dispatchFetch('https://api.example.org/staff/demo/setup',{method:'POST',headers:{...staffHeaders,'Content-Type':'application/json'},body:'{}'});
  assert.equal(response.status,201);const demo=await response.json();
  response=await mf.dispatchFetch('https://api.example.org/staff/dashboard?schoolId='+encodeURIComponent(demo.school.id),{headers:staffHeaders});
- assert.equal(response.status,200);let dash=await response.json();assert.equal(dash.summary.registeredPupils,3);assert.equal(dash.summary.started,3);assert.equal(dash.summary.completed,1);
+ assert.equal(response.status,200);let dash=await response.json();assert.equal(dash.summary.registeredPupils,4);assert.equal(dash.summary.started,3);assert.equal(dash.summary.completed,1);
  response=await mf.dispatchFetch('https://api.example.org/staff/dashboard?schoolId=another-school',{headers:staffHeaders});assert.equal(response.status,403,'school isolation');
  const code=demo.sampleCodes[0].code,full=Object.fromEntries(['community','vault','footprint','inbox'].map(id=>[id,Array.from({length:4},()=>({choices:[0],attempts:1,passed:true}))]));
  response=await mf.dispatchFetch('https://api.example.org/progress',{headers:{Authorization:'Bearer '+code,Origin:'https://cybercloud9.com'}});assert.equal(response.status,200);const current=await response.json();
  response=await mf.dispatchFetch('https://api.example.org/progress',{method:'PUT',headers:{Authorization:'Bearer '+code,Origin:'https://cybercloud9.com','Content-Type':'application/json'},body:JSON.stringify({version:current.version,data:full})});assert.equal(response.status,200,await response.text());
  response=await mf.dispatchFetch('https://api.example.org/staff/dashboard?schoolId='+encodeURIComponent(demo.school.id),{headers:staffHeaders});dash=await response.json();assert.equal(dash.summary.completed,2,'saved pupil progress updates dashboard');
- const created=await mf.dispatchFetch('https://api.example.org/staff/classes',{method:'POST',headers:{...staffHeaders,'Content-Type':'application/json'},body:JSON.stringify({schoolId:demo.school.id,name:'S1 test class'})});assert.equal(created.status,201);
+ const created=await mf.dispatchFetch('https://api.example.org/staff/classes',{method:'POST',headers:{...staffHeaders,'Content-Type':'application/json'},body:JSON.stringify({schoolId:demo.school.id,name:'S1 test class'})});assert.equal(created.status,201);const newClass=await created.json();
+ const generated=await mf.dispatchFetch('https://api.example.org/staff/pupils/generate',{method:'POST',headers:{...staffHeaders,'Content-Type':'application/json'},body:JSON.stringify({schoolId:demo.school.id,classId:newClass.id,count:2})});assert.equal(generated.status,201);const generatedCodes=await generated.json();assert.equal(generatedCodes.codes.length,2);
+ const slips=await mf.dispatchFetch('https://api.example.org/staff/slips?schoolId='+encodeURIComponent(demo.school.id)+'&classId='+encodeURIComponent(newClass.id),{headers:staffHeaders});assert.equal(slips.status,200);assert.equal((await slips.json()).slips[0].code,generatedCodes.codes[0].code);
  console.log('Cloudflare local runtime: migrations, staff auth, tenant isolation, demo data, class creation and pupil save reflected in dashboard PASS. No live email requests.');
 }finally{await mf.dispose();}
