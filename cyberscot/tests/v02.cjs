@@ -16,6 +16,23 @@ function boot(kind,storage={}){
 }
 (async()=>{
 let ready=boot('ready');await new Promise(r=>setTimeout(r,0));
+// Map routes and arcade play leave the core progress record unchanged.
+assert.equal(ready.d.querySelectorAll('.town-pin').length,4);
+assert.equal(ready.d.querySelectorAll('.town-links a').length,4);
+ready.w.location.hash='#festival';ready.w.dispatchEvent(new ready.w.Event('hashchange'));
+assert.equal(ready.d.querySelectorAll('.cards .card').length,2);
+ready.w.location.hash='#shop';ready.w.dispatchEvent(new ready.w.Event('hashchange'));
+assert.equal(ready.d.querySelectorAll('[data-bonus-game]').length,3);
+const initialArcade=ready.snapshot();
+const firstArcade=ready.get('[data-bonus-mission="shop"][data-bonus-step="0"]');
+firstArcade.querySelector('[data-bonus-check]').click();
+assert.match(firstArcade.querySelector('.bonus-result').textContent,/Keep investigating/);
+for(const i of [0,1,3])firstArcade.querySelector('[data-evidence="'+i+'"]').click();
+firstArcade.querySelector('[data-bonus-check]').click();
+assert.match(firstArcade.querySelector('.bonus-result').textContent,/Prize trap exposed/);
+firstArcade.querySelector('[data-bonus-replay]').click();
+assert.equal(firstArcade.querySelectorAll('[aria-pressed=true]').length,0);
+assert.deepEqual(ready.snapshot(),initialArcade);
 for(const m of missions){
  assert.equal(m.steps.length,4);
  ready.w.location.hash='#'+m.id;ready.w.dispatchEvent(new ready.w.Event('hashchange'));
@@ -23,6 +40,7 @@ for(const m of missions){
   const step=m.steps[si];assert.equal(step.questions.length,4);
   const before=ready.calls.length;ready.get('[data-step="'+si+'"]').click();assert(ready.calls.length>before);assert.equal(ready.calls.at(-1).top,0);
   assert.equal(ready.d.querySelectorAll('.extension').length,1);
+  if(m.id==='community'&&si===0){const p=ready.get('.extension');const beforeBonus=ready.snapshot();for(const i of [0,2])p.querySelector('[data-evidence="'+i+'"]').click();p.querySelector('[data-bonus-check]').click();assert.match(p.querySelector('.bonus-result').textContent,/Ticket rescue complete/);assert.deepEqual(ready.snapshot(),beforeBonus);}
   ready.input('#extension-notes','Optional discussion only.');assert(!ready.get('#decision-summary').textContent.includes('Well done'));
   ready.get('#check').click();assert(ready.get('#decision-summary').textContent.includes('all four questions'));
   function choose(qi,val){const select=ready.get('select[data-q="'+qi+'"]');ready.input(select?'select[data-q="'+qi+'"]':'input[data-q="'+qi+'"][value="'+val+'"]',select?String(val):true);}
