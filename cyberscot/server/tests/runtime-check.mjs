@@ -29,7 +29,7 @@ try {
  assert.equal((await post('/staff/complete',{token,password})).status,400);
  const staffHeaders={Authorization:'Bearer '+data.token,Origin:'https://cybercloud9.com'};
  response=await mf.dispatchFetch('https://api.example.org/staff/demo/setup',{method:'POST',headers:{...staffHeaders,'Content-Type':'application/json'},body:'{}'});
- assert.equal(response.status,201,await response.text());const demo=await response.json();
+ assert.equal(response.status,201);const demo=await response.json();
  response=await mf.dispatchFetch('https://api.example.org/staff/dashboard?schoolId='+encodeURIComponent(demo.school.id),{headers:staffHeaders});
  assert.equal(response.status,200);let dash=await response.json();assert.equal(dash.summary.registeredPupils,3);assert.equal(dash.summary.started,3);assert.equal(dash.summary.completed,1);
  response=await mf.dispatchFetch('https://api.example.org/staff/dashboard?schoolId=another-school',{headers:staffHeaders});assert.equal(response.status,403,'school isolation');
