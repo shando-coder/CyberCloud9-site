@@ -81,4 +81,4 @@ function route(){
   const m=missions.find(x=>x.id===location.hash.slice(1));hints=[];view.onchange=null;
   if(!m){home();topOfLearningPage();return}activeStep=records(m).findIndex(x=>!x.passed);if(activeStep<0)activeStep=3;activity(m);topOfLearningPage();
 }
-let remembered='DEMO-001';try{const value=localStorage.getItem('cyberscot-active-code');if(validCode.test(value))remembered=value;}catch{}readCode(remembered);window.addEventListener('hashchange',route);route();
+const queryCode=new URLSearchParams(location.search).get('code');let remembered=validCode.test(queryCode)?queryCode:'DEMO-001';if(!queryCode){try{const value=localStorage.getItem('cyberscot-active-code');if(validCode.test(value))remembered=value;}catch{}}readCode(remembered);window.addEventListener('hashchange',route);route();

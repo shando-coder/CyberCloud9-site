@@ -1,6 +1,7 @@
 // Recovered from owner-supplied pilot v0.1 source. Preserve existing pupil contract.
 const ALLOWED_ORIGINS = new Set(['https://cybercloud9.com','https://www.cybercloud9.com']);
-const MAX_RECORDS = 400;
+const DEFAULT_MAX_RECORDS = 1000;
+function maxRecords(env) { const value=Number(env.PUPIL_CAPACITY); return Number.isSafeInteger(value)&&value>=100&&value<=10000?value:DEFAULT_MAX_RECORDS; }
 const MAX_BYTES = 128 * 1024;
 const CODE_PATTERN = /^CS-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/;
 async function hash(value) {
@@ -46,7 +47,7 @@ export default {
     if(await hash(token)!==await hash(env.ADMIN_TOKEN))return reply({error:'Unauthorised'},401);
     await initialise(env.DB);const code=newCode(),codeHash=await hash(code),updatedAt=new Date().toISOString();
     const result=await env.DB.prepare(`INSERT INTO pupil_progress(code_hash,data,version,updated_at)
-     SELECT ?, '{}',0,? WHERE (SELECT COUNT(*) FROM pupil_progress) < ?`).bind(codeHash,updatedAt,MAX_RECORDS).run();
+     SELECT ?, '{}',0,? WHERE (SELECT COUNT(*) FROM pupil_progress) < ?`).bind(codeHash,updatedAt,maxRecords(env)).run();
     if(result.meta.changes!==1)return reply({error:'Pilot record limit reached'},409);
     return reply({code,version:0,updatedAt},201);
    }

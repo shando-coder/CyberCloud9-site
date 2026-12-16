@@ -33,3 +33,10 @@ Published free allowances checked 11 December 2026: 100,000 Worker requests/day;
 ## Rollback
 
 Recovered source is retained on cyberscot-v03-recovery. No production database change has been performed. Once published, revert only CyberScot release changes, never reset the whole repository over newer HomeHub commits. Retain the old Worker deployment and database export for infrastructure rollback; avoid restoring a stale database over new pupil work.
+
+
+## CyberScot URL standard
+
+Internal links should use clean relative URLs wherever possible. Never add the chat tracking query parameter to CyberScot navigation, redirects, QR destinations, or access slips. Keep functional query parameters such as pupil codes, authentication tokens, and approval tokens intact. The staff CI workflow scans every CyberScot HTML and JavaScript file for this tracking parameter on future changes.
+
+v0.4-test.7 adds an additive dashboard migration. Export a D1 backup before applying migrations. Existing one-way pupil-code hashes cannot be reversed; original codes remain valid, but only newly issued codes have an encrypted copy for dashboard reprinting.

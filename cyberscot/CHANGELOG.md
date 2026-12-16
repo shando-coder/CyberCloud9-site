@@ -21,3 +21,11 @@ Rollback: revert the CyberScot files in this release only. Preserve newer unrela
 - Recovered pilot pupil API into version control with wrapper routing; preserved 400-record capacity and optimistic progress saves.
 - Added 13 JavaScript tests, two migration/import tests, and a Cloudflare local-runtime check. Existing pupil regression suite passes in mock API mode.
 - Teacher dashboard, school administration, live email delivery and production deployment remain outstanding. Live version remains v0.3.
+
+
+## v0.4-test.7 — Teacher dashboard demonstration
+
+- Responsive purple dashboard with school/classes, pupil totals, real progress, class creation, bulk codes, printable QR slips, CSV exports, and capacity display.
+- The per-teacher synthetic demonstration school is isolated from real school records.
+- Additive D1 metadata supports pupil numbering and encrypted copies of newly issued codes. Existing progress, hashes, and approval flows are retained.
+- Clean relative internal URLs and a CI regression guard prevent chat tracking parameters in CyberScot HTML and JavaScript.
