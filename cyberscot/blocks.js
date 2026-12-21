@@ -23,7 +23,7 @@ function runHarbour(host,leave){
  function dialog(title,body,buttons){
   paused=true;keys={};drag=null;
   if(document.pointerLockElement===canvas)document.exitPointerLock();
-  const pane=$('modal');pane.classList.remove('compare');pane.hidden=false;
+  const pane=$('modal');pane.classList.remove('compare','editing');pane.hidden=false;
   pane.innerHTML='<article><small>BRACKEN BAY &nbsp; / &nbsp; AMPLIFY LIVE</small><h1>'+title+'</h1>'+body+'<div></div></article>';
   for(const [name,action] of buttons){const b=document.createElement('button');b.textContent=name;b.onclick=action;pane.querySelector('div').append(b)}
   pane.querySelector('button').focus({preventScroll:true});
@@ -196,21 +196,36 @@ function runHarbour(host,leave){
  const scenery=gl.createBuffer(),objects=gl.createBuffer(),nScene=upload(scenery);
 
  let x=0,z=19,y=0,vy=0,yaw=0,pitch=-.09,phase=0,stock=0,nObj=0,bob=0,notice='',until=0;
- const site=(a,b,name,tag,ok=true)=>({x:a,z:b,name,tag,ok,used:false});
+ const site=(x,z,name)=>({x,z,name});
  const groups=[
- [site(0,13,'Gate computer','Read the alert')],
- [site(-15,8,'Cable A','amplifylive.example',false),site(-12,8,'Cable B','amplifylive-gift.example'),site(-9,8,'Cable C','amplifylive.example',false)],
- [site(9,8,'Copy A','10:15 • checked',false),site(12,8,'Copy B','09:45 • unchecked',false),site(15,8,'Copy C','09:30 • checked')],
- [site(12,-3,'Battery 1','Collect'),site(15,-6,'Battery 2','Collect'),site(9,-6,'Battery 3','Collect')],
- [site(-15,-6,'Public internet','No pass'),site(-12,-6,'Stage crew','Staff pass',false),site(-9,-6,'Unknown device','No pass'),site(-12,-9,'Fake ticket shop','No pass')],
- [site(0,-14,'Stage computer','Restore clean copy')]
+  [site(0,13,'Gate computer')],
+  [site(-15,8,'Ticket desk'),site(-11,12,'Prize booth'),site(-8,7,'Bus stop')],
+  [site(8,8,'Music store'),site(12,12,'Sound van'),site(16,7,'Crew tent')],
+  [site(12,-3,'Katie’s phone'),site(16,-7,'Leila’s laptop'),site(8,-6,'Rory’s iPad')],
+  [site(-15,-5,'Mixer'),site(-11,-3,'Guest phone'),site(-7,-7,'Light desk'),site(-12,-10,'Old tablet')],
+  [site(-2,-11,'Photo booth')],
+  [site(10,-12,'Radio desk')],
+  [site(0,-14,'Stage computer')]
  ];
- const titles=['Find the gate computer','Cut the fake link','Find the clean backup','Power the firewall','Build the firewall','Restart the stage'];
- const hints=['Follow the gold marker. Move close to the screen.','Walk up to any gold marker. Compare the three addresses.','Go to a gold marker. Compare the backup times and checks.','Collect the three blue batteries. Each one powers a shield.','Check all four passes. Let the crew in and block visitors without a pass.','Take your clean backup to the stage computer.'];
+ const titles=['The blackout','Find the fake site','Recover the music','Protect the crew','Guard the network','Edit the poster','Check the caller','Bring back the show'];
+ const hints=['Walk up to the gold marker. Press E or tap Read alert.','Inspect all three screens. Keep the real sites running.','Find three saved copies. Try them on the spare player.','Check each sign-in request to power a battery.','Check four devices. Only approved equipment can run the stage.','Help Katie share a safe message with the crowd.','A caller wants to change the show. Find the radio desk.','Use what you found to bring the stage online.'];
+ const names=['Read alert','Inspect site','Try copy','Check sign-in','Check device','Edit poster','Answer radio','Start soundcheck'];
  const distance=o=>Math.hypot(x-o.x,z-o.z);
+ const pending=()=>groups[phase].filter(o=>!o.used);
+ const target=()=>nearest(pending());
  const nearest=list=>list.slice().sort((a,b)=>distance(a)-distance(b))[0];
- const target=()=>nearest(groups[phase].filter(o=>!o.used&&!o.checked));
- const usable=()=>nearest(groups[phase].filter(o=>!o.used&&!o.checked&&distance(o)<2.65));
+ const usable=()=>nearest(pending().filter(o=>distance(o)<2.45));
+ let retries=0,firstTry=0,doneCount=0;
+ const shuffled=arr=>{const copy=arr.slice();for(let n=copy.length-1;n>0;n--){const j=Math.floor(Math.random()*(n+1));[copy[n],copy[j]]=[copy[j],copy[n]]}return copy};
+ function setup(){
+  for(const list of groups)for(const o of list){o.used=false;o.blocked=false;o.tried=false;o.draft=null;o.part=0;o.seen=false}
+  retries=firstTry=doneCount=0;
+  const links=shuffled(['amplifylive.example','amplifylive.example',Math.random()<.5?'amplify-live.example':'amplifylive-pass.example']);
+  const copies=shuffled([{time:'09:20',safe:true},{time:'09:55',safe:false},{time:'10:12',safe:true}]);
+  groups[1].forEach((o,i)=>o.address=links[i]);
+  groups[2].forEach((o,i)=>Object.assign(o,copies[i]));
+ }
+ setup();
  function rebuild(){
   for(const [i,list] of groups.entries())for(const o of list){
    const a=o.x,b=o.z,active=phase===i&&!o.used&&!o.checked&&!won;
@@ -220,7 +235,7 @@ function runHarbour(host,leave){
     taper(a,.22,b,.44,.44,1.12,0x08bce4,12);
     for(const dy of [.22,.55,.88,1.22])taper(a,dy,b,.47,.47,.09,ink,12);
     taper(a,1.34,b,.24,.24,.13,mint,12);
-   }else if(i===4&&o.used){
+   }else if(i===4&&o.blocked){
     taper(a,.22,b,.82,.56,1.6,0x146785,8);
     for(const dy of [.54,1,1.46])taper(a,dy,b,.92-dy*.16,.92-dy*.16,.1,mint,8);
    }else{
@@ -229,7 +244,7 @@ function runHarbour(host,leave){
     for(let s of [-1,1]){
      box(a,.55,b+.61*s,.87,.57,.05,light,1);box(a+.61*s,.55,b,.05,.57,.87,light,1);
     }
-    if(i===1||i===4)box(a,.03,b-1.65,.27,.055,2.2,o.used?stone:red);
+    if(i===1||i===4)box(a,.03,b-1.65,.27,.055,2.2,o.blocked?stone:o.used?mint:red);
    }
    if(active&&!o.checked){
     taper(a,2.08,b,0,.5,.62,gold,6,3);taper(a,2.7,b,.5,0,.62,gold,6,3);
@@ -247,58 +262,153 @@ function runHarbour(host,leave){
  }
  function say(s){notice=s;until=performance.now()+3500}
  function aim(){const t=target();if(t){yaw=Math.atan2(t.x-x,z-t.z);pitch=-.08}}
+ function card(title,body,buttons,note=''){
+  dialog(title,body+(note?'<p class="reason" role="status">'+note+'</p>':''),[...buttons,['Back to the harbour',play]]);
+  $('modal').classList.add('compare');
+  $('modal').scrollTop=0;
+ }
+ const strip=(label,value)=>'<p class="ticket"><small>'+label+'</small><b>'+value+'</b></p>';
+ function miss(o){retries++;o.tried=true;tone(155)}
+ function point(o){if(!o.tried)firstTry++;doneCount++;o.tried=false}
+ function complete(o){
+  o.used=true;point(o);tone(615);tone(870,.1);
+  if(phase===3)stock++;
+  if(phase===4&&o.blocked)stock--;
+  if(!pending().length){
+   if(phase===groups.length-1){
+    won=true;x=0;z=-9;y=0;yaw=0;pitch=.26;
+    [392,494,587,784,988].forEach((n,j)=>tone(n,j*.14));
+    $('task').textContent='Amplify Live is back online!';
+    $('info').textContent='★ You saved the show!';
+    $('use').hidden=true;$('compass').hidden=true;
+   }else{phase++;say(hints[phase]);aim()}
+  }else{aim();say(pending().length+' more to check. Follow the gold marker.')}
+  rebuild();play();
+ }
+ function result(o,title,why,next=()=>complete(o)){
+  dialog(title,'<p>'+why+'</p>',[['Continue',next]]);
+ }
+ function choose(o,title,body,choices,success,note=''){
+  const options=shuffled(choices);
+  function showChoices(msg){
+   card(title,body,options.map(([label,reason,correct])=>[label,()=>{
+    if(correct){success(reason);return}
+    miss(o);showChoices(reason)
+   }]),msg);
+  }
+  showChoices(note);
+ }
+ function gate(o){
+  if(!o.part){
+   dialog('Katie needs you','<p>“At <b>10:00</b> the music stopped. Now a fake ticket page is asking fans for passwords!”</p>'+strip('Printed on Katie’s staff pass','amplifylive.example')+'<p>That is the real website address. Other sites can copy its logo.</p>',[['Show me the trick',()=>{o.part=1;gate(o)}]]);
+   return;
+  }
+  choose(o,'Spot the extra word',strip('Real address','club.example')+strip('Message from “Club”','club-prize.example')+'<p>Can you trust this link just because it says Club?</p>',[
+   ['Yes, the name matches','Look after “club”. The sender added “-prize”. That takes you somewhere else.'],
+   ['No, the address has changed','That is phishing. Someone copies a name to trick you into giving away a secret. Check the whole address.',true]
+  ],why=>result(o,'You spotted the trick',why+' Now check three festival screens. One is fake.'));
+ }
+ function siteCheck(o){
+  const fake=o.address!=='amplifylive.example';
+  choose(o,o.name,strip('Katie’s staff pass','amplifylive.example')+strip('Address on this screen',o.address)+'<p>Keep the real site open. Disconnect a copycat.</p>',[
+   ['Leave this screen online',fake?'Look carefully after “amplify”. The address must match every letter and dash.':'The whole address matches the staff pass. Fans can still use this screen.',!fake],
+   ['Disconnect this screen',fake?'You stopped this screen sending fans to a different site.':'That would close a real ticket service. Compare the two addresses again.',fake]
+  ],why=>{o.blocked=fake;result(o,fake?'Fake site disconnected':'Real site kept open',why)});
+ }
+ function backup(o){
+  const list=groups[2];
+  if(!o.seen){
+   const info=o.time>'10:00'?'The player shows a blank track. This copy was made after the music stopped.':!o.safe?'The file is here but the crew never checked it. We cannot trust it yet.':'The spare player plays the song. The crew checked this copy before the fault.';
+   card(o.name,'<p>A <b>backup</b> is a spare copy. Try this one away from the real stage so a broken file cannot stop the show again.</p>'+strip('Music stopped at 10:00','Copy made at '+o.time),[['Try on spare player',()=>{
+    o.seen=true;
+    if(o.safe&&o.time<'10:00'){tone(330);tone(494,.15);tone(659,.3)}else tone(130);
+    result(o,'Player result',info,()=>{if(list.every(t=>t.seen))backup(o);else complete(o)});
+   }]]);return;
+  }
+  choose(o,'Which copy goes live?','<p>Use a copy from <b>before 10:00</b> that the crew checked.</p>',list.map(t=>[t.name+' · '+t.time+' · '+(t.safe?'checked':'unchecked'),t.time>'10:00'?'That recording was made after the music stopped. It plays silence.':!t.safe?'This file is early enough, but the crew never checked it.':'You chose a checked copy with the music still on it. The stage player is ready.',t.safe&&t.time<'10:00']),why=>result(o,'Music recovered',why));
+ }
+ const signIns=[
+  ['Katie is on the bus. Her phone asks her to approve a login at the ticket desk.','I haven’t tried to sign in today.',false,'Someone else may know Katie’s password. Stop the request and tell the crew.'],
+  ['Leila just signed in on the sound van laptop. The laptop shows 52.','My phone shows “Sound van · 52”.',true,'Leila started the sign-in. The device and number both match.'],
+  ['Rory is signing in on the iPad. The iPad shows 18.','My phone shows “iPad · 81”.',false,'81 is different from 18. The request could be for someone else.']
+ ];
+ function login(o,i){
+  const [story,quote,allow,why]=signIns[i];
+  choose(o,o.name,'<p>A second sign-in check is like a second key. Approving lets someone in.</p><p>'+story+'</p>'+strip('Crew message',quote),[
+   ['Approve sign-in',allow?why:'Only approve a sign-in you started when the details match. Check the message again.',allow],
+   ['Stop sign-in',allow?'Leila started this request. Compare the device and both numbers.':why,!allow]
+  ],msg=>result(o,'Battery '+(stock+1)+' of 3 powered',msg+' Each battery can run one shield.'));
+ }
+ const rules=[
+  ['Sound desk','Play music','Sound desk','Play music'],
+  ['Visitor','Change lights','Visitor','Join guest Wi-Fi'],
+  ['Lighting crew','Change lights','Lighting crew','Change lights'],
+  ['Expired staff pass','Play music','Current staff only','Play music']
+ ];
+ function firewall(o,i){
+  const [who,request,role,permission]=rules[i],allow=role===who&&request===permission;
+  choose(o,o.name,'<p>A <b>firewall</b> is a gatekeeper for a network. It checks which connections are allowed.</p>'+strip('This device asks for',who+' → '+request)+strip('Festival rule',role+' → '+permission)+'<p>Check both the pass and the job.</p>',[
+   ['Let it through',allow?'The pass and job match. The crew can use their equipment.':i===1?'Visitors can use guest Wi-Fi. That does not let them control the lights.':'This pass has expired. The old tablet no longer has permission.',allow],
+   ['Block it',allow?'Blocking this would stop the crew doing their job. Both parts match the rule.':'The shield stopped a connection that had no permission. The crew can keep working.',!allow]
+  ],why=>{o.blocked=!allow;result(o,allow?'Equipment connected':'Shield switched on',why)});
+ }
+
+ function poster(o,note=''){
+  const fields=['Amplify Live restarts at 11:00','Main stage · enter at Gate 2','Katie’s personal mobile number','A photo of Katie’s ticket code','Help desk beside the stage'];
+  const selected=o.draft??=[true,true,true,true,true];
+  const choices=fields.map((label,j)=>[(selected[j]?'Showing · ':'Hidden · ')+label,()=>{selected[j]=!selected[j];poster(o)}]);
+  choices.push(['Check my poster',()=>{
+   let reason=selected[2]?'Anyone in the crowd could call Katie. How else can fans get help?':selected[3]?'Someone could copy the ticket code and enter before Katie.':!selected[0]?'Fans need to know when the music starts.':!selected[1]?'Fans need to know where to go.':!selected[4]?'Show fans where to get help without giving them a private number.':'';
+   if(reason){miss(o);poster(o,reason);return}
+   result(o,'Poster ready','<b>Amplify Live restarts at 11:00</b><br>Main stage · enter at Gate 2<br>Help desk beside the stage</p><p>You shared only what fans need. Even a deleted post can survive in a screenshot.');
+  }]);
+  card('Edit the big screen','<p>Everyone can see this poster. Tap a line to hide or show it. Keep the time, place and a safe way to get help.</p>',choices,note);
+  $('modal').classList.add('editing');
+ }
+ function radio(o){
+  if(!o.part){
+   choose(o,'A call from “Leila”',strip('Incoming call','“Move everyone to Gate 5 now! Call me back on the number I just sent.”')+'<p>Anyone can pretend to be Leila. How will you check?</p>',[
+    ['Ring the number in the message','The same person could answer and say it is true. Find a number they did not give you.'],
+    ['Call Leila using the crew directory','The directory came from the crew before the call. You are checking a different way.',true],
+    ['Tell the crowd to move first','That could send everyone to the wrong gate. Check before you share.']
+   ],why=>{o.part=1;result(o,'You reached Leila',why,()=>radio(o))});return;
+  }
+  choose(o,'Warn the team',strip('Leila on the crew radio','“Gate 2 is open. I never called you.”')+'<p>What should you do next?</p>',[
+   ['Post the caller’s number for fans to investigate','That could spread private details or start rumours. Tell someone who can act.'],
+   ['Report the fake call privately and keep Gate 2 on screen','You stopped a false alarm without spreading the caller’s details.',true],
+   ['Ignore the call and keep it secret','The caller might try other staff. Who can warn the crew?']
+  ],why=>result(o,'Crowd safe',why));
+ }
+ const checks=[
+  ['Find the real link','The printed pass says <b>stage.example</b>. Which address matches?',['stage-live.example','stage.example','stage.example.live'],1,'A word on either side changes the address.'],
+  ['Restore the lights','The lights failed at <b>10:30</b>. Pick the newest checked copy from before the fault.',['10:15 · checked','10:25 · unchecked','10:35 · checked','09:40 · checked'],0,'Rule out anything too late or unchecked. Then compare the remaining times.'],
+  ['Check the login','Katie started a login on the sound desk. It shows <b>46</b>. Which request can she approve?',['Sound desk · 64','Gate laptop · 46','Sound desk · 46'],2,'Both the device and number must match.'],
+  ['Set the firewall','A photographer has a pass to upload photos only. Which connection can go through?',['Camera → upload photos','Camera → change music','Camera → download ticket list'],0,'A pass only covers the job it was given.'],
+  ['Open the gates','Which update can go on the public screen?',['New time and a photo of a ticket','Gate 2 · 11:00 · Ask the help desk','Gate 2 and the organiser’s private number'],1,'Give the crowd what it needs without sharing a secret.']
+ ];
+ function soundcheck(o){
+  if(o.part===checks.length){
+   card('Ready for the crowd','<p>Sound, lights, sign-in, network and public screen are ready. Start the show!</p>',[['Switch on the stage',()=>complete(o)]]);return;
+  }
+  const [title,question,items,key,hint]=checks[o.part];
+  choose(o,title,'<p class="levels">'+checks.map((_,i)=>i<o.part?'●':'○').join(' ')+' &nbsp; Soundcheck '+(o.part+1)+' of 5</p><p>'+question+'</p>',items.map((s,i)=>[s,hint,i===key]),()=>{
+   tone(370+o.part*95);o.part++;soundcheck(o)
+  });
+ }
+ const shown=new Set();
+ const examples=[null,
+ ['Look for a copycat','Imagine your club uses <b>club.example</b>. Someone sends you <b>club<b style="color:#ffb44f">s</b>.example</b>. One extra letter can take you to someone else’s site. Compare the whole address with Katie’s pass.'],
+ ['Find a working copy','Imagine you delete a song at 9 o’clock. A spare copy saved at 8 might still have it. A copy made at 10 might be empty. Check all three copies on the spare player. Look for one the crew checked that still plays.'],
+ ['Who is signing in?','You sign in on a laptop. It shows 42. Your phone asks if you just used that laptop and shows 42 too. That matches. If you didn’t start it, say no even if the number matches.'],
+ ['Check the pass and the job','A photographer can take pictures. Their pass doesn’t let them open the ticket gate. Check who wants to connect AND what they want to do. Both must match the rule.'],
+ ['What can everyone see?','Imagine this poster on the school gate. Everyone can read it or take a photo. Keep the details fans need. Tap each private detail to hide it, then check your poster.'],
+ ['Check who called','A voice can sound just like your friend. If someone tells you to move a crowd, check first. Use a number you already trust. The caller could give you their own number.']];
  function act(){
   if(paused||won)return;
   const o=usable();
-  if(!o){aim();say('Walk towards the gold marker.');return}
-  if(phase===0){
-   dialog('The stage is offline','<p>At <b>10:00</b> the screens went dark. A fake website has connected to the stage.</p><p>Katie checked the festival address. It is <b>amplifylive.example</b>.</p><p>Follow the gold markers. At any cable, choose <b>Compare cables</b>.</p>',[['Find the cables',()=>{play();applyChoice(o)}]]);
-  }else if(phase===1||phase===2||phase===4)inspectLinks();
-  else applyChoice(o);
- }
- function inspectLinks(feedback=''){
-  const cable=phase===1,backup=phase===2;
-  const title=cable?'Which cable should you cut?':backup?'Which copy can you trust?':'Who can connect?';
-  const clue=cable?'The real address is <b>amplifylive.example</b>. Cut the cable whose address does not match exactly.':backup?'The screens went dark at <b>10:00</b>. Pick a copy made <b>before 10:00</b> that the crew <b>checked</b>.':'A firewall controls who can connect. Only let devices with a <b>staff pass</b> through.';
-  const options=groups[phase].filter(t=>!t.used&&!t.checked);
-  const current=usable()||options[0];
-  const explain=feedback?'<p class="reason" role="status">'+feedback+'</p>':'';
-  const choices=[];
-  function decide(o,block){
-   if(block!==o.ok){
-    tone(165);
-    const why=cable?o.name+' matches the real address. Look for the extra word.':backup?o.name+(o===groups[2][0]?' was made after the problem started. Check the time.':' was early enough, but nobody checked it. Look for both clues.'):o.ok?'This device has no staff pass. It should stay outside the network.':'The stage crew have a staff pass. They need to stay online.';
-    inspectLinks(why);return;
-   }
-   const reason=cable?'Cable B goes to amplifylive-gift.example. The extra word “gift” makes it a different address.':backup?'Copy C was made at 09:30 and checked by the crew, before the fault. You have a safe copy to restore.':block?'You blocked a device with no staff pass. The crew can still run the show.':'The crew showed a staff pass. Keeping this link open lets them run the show.';
-   dialog(cable?'Fake link cut':backup?'Backup found':block?'Link blocked':'Crew connected','<p>'+reason+'</p>',[['Continue',()=>{play();applyChoice(o)}]]);
-  }
-  if(cable||backup){
-   for(const t of options)choices.push([(cable?'Cut ':'Take ')+t.name+'   ·   '+t.tag,()=>decide(t,true)]);
-  }else choices.push(['Let it through',()=>decide(current,false)],['Block it',()=>decide(current,true)]);
-  choices.push(['Back to the harbour',play]);
-  dialog(title,'<p class="clue">'+clue+'</p>'+(phase===4?'<p class="ticket"><b>'+current.name+'</b> · '+current.tag+'</p>':'')+explain,choices);
-  $('modal').classList.add('compare');
- }
- function applyChoice(o){
-  if(phase===4&&!o.ok)o.checked=true;
-  if(o.ok)o.used=true;
-  tone(620);tone(910,.1);
-  if(phase===3)stock++;
-  if(phase===4&&o.ok)stock--;
-  if(phase===5){
-   won=true;rebuild();x=0;z=-9;y=0;yaw=0;pitch=.26;
-   [392,494,587,784,988].forEach((n,j)=>tone(n,j*.14));
-   $('task').textContent='Amplify Live is back online!';
-   $('info').textContent='★ You saved the show!';
-   $('use').hidden=true;$('compass').hidden=true;
-   return;
-  }
-  if(groups[phase].every(t=>t.used||(phase===4?t.checked:!t.ok))){
-   phase++;aim();
-   say(['','Find a cable. Compare the addresses.','Find a backup station. Compare the copies.','Find three blue batteries.','Check each pass before you decide.','Firewall ready! Go to the stage.'][phase]);
-  }else{say(phase===3?'Battery collected! Find another.':'Check the next pass.');aim()}
-  rebuild();
+  if(!o){aim();say('Follow the gold marker. Walk around anything in the way.');return}
+  const begin=()=>[gate,siteCheck,backup,login,firewall,poster,radio,soundcheck][phase](o,groups[phase].indexOf(o));
+  if(examples[phase]&&!shown.has(phase)){shown.add(phase);const [title,tip]=examples[phase];dialog(title,"<p>"+tip+"</p>",[["Try it →",begin]]);return}begin();
  }
  function jump(){if(!paused&&y===0){vy=6.4;tone(265)}}
  function free(a,b){
@@ -311,8 +421,8 @@ function runHarbour(host,leave){
   if(!ac&&window.AudioContext)try{ac=new AudioContext()}catch{}
   ac?.resume().catch(()=>{});paused=false;$('modal').hidden=true;root.focus({preventScroll:true});
  }
- function restart(){
-  for(const list of groups)for(const o of list)o.used=o.checked=false;
+ function restart(){shown.clear();
+  setup();
   winTime=phase=stock=x=y=vy=yaw=until=0;pitch=-.09;z=19;won=false;
   $('use').hidden=false;$('compass').hidden=false;rebuild();play();
  }
@@ -322,7 +432,7 @@ function runHarbour(host,leave){
   dialog('Paused','<p>'+hints[phase]+'</p>'+controls,[['Keep playing',play],['Face the next marker',()=>{aim();play()}],['Leave game',exit]]);
  }
  function finish(){
-  dialog('You saved Amplify Live!','<p>You cut the fake link, chose a safe backup and blocked strangers while keeping the crew online.</p><p>★ Amplify Live hero</p>',[['Play again',restart],['Finish',exit]]);
+  dialog('You saved Amplify Live!','<p>You saved the music, kept private details off the big screen and stopped a fake gate change.</p><p>★ '+doneCount+' stops complete · '+firstTry+' on your first try</p><p>'+(retries?'You used feedback to fix your choices.':'Every check passed first time!')+'</p>',[['Play again',restart],['Finish',exit]]);
  }
  $('pause').onclick=pause;$('use').onclick=act;$('jump').onclick=jump;
  on(window,'keydown',e=>{
@@ -344,7 +454,6 @@ function runHarbour(host,leave){
   yaw+=(e.clientX-drag[0])*.006;pitch=Math.max(-1.1,Math.min(1.15,pitch-(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY,e.pointerId];
  };
  canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
- const names=['Read alert','Compare cables','Compare copies','Collect battery','Check pass','Restore show'];
  let previous=0;
  function tick(t){
   if(dead)return;
@@ -359,10 +468,10 @@ function runHarbour(host,leave){
    vy-=16*dt;y=Math.max(0,y+vy*dt);if(!y)vy=0;
    bob=(s||f)&&!y?Math.sin(t*.011)*.036:0;
    const goal=target(),current=usable(),diff=Math.atan2(goal.x-x,z-goal.z)-yaw,dir=Math.atan2(Math.sin(diff),Math.cos(diff));
-   $('task').textContent=(phase+1)+' / 6   '+titles[phase];
-   $('compass').textContent=current?phase===1?'Cable station':phase===2?'Backup station':current.name+'  •  '+current.tag:(Math.abs(dir)<.35?'↑ Ahead':dir<0?'◀ Left':'Right ▶')+'  ·  '+Math.ceil(distance(goal))+' m';
+   $('task').textContent=(phase+1)+' / '+groups.length+'   '+titles[phase];
+   $('compass').textContent=current?current.name:(Math.abs(dir)<.35?'↑ Ahead':dir<0?'◀ Left':'Right ▶')+'  ·  '+Math.ceil(distance(goal))+' m';
    $('info').textContent=t<until?notice:hints[phase];
-   $('bag').textContent=(phase>=3?'✓ Backup   ':'')+'◆ '+stock+' shields';
+   $('bag').textContent=(groups[phase].length-pending().length)+' / '+groups[phase].length+' stops'+(phase===3||phase===4?' · ⚡ '+stock:'');
    $('use').textContent=current?names[phase]+' · E':'Face marker · E';
   }
   if(won&&!paused){winTime+=dt;if(winTime>2.8){winTime=0;finish()}}
@@ -371,11 +480,11 @@ function runHarbour(host,leave){
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
   gl.clearColor(.52,.83,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform3f(eye,x,y+1.7+bob,z);gl.uniform4f(angle,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch));
-  gl.uniform1f(aspect,w/h);gl.uniform1f(clock,(t/1000)%500);gl.uniform1f(show,won?1:0);
+  gl.uniform1f(aspect,w/h);gl.uniform1f(clock,(t/1000)%500);gl.uniform1f(show,won?1:phase===7?groups[7][0].part*.13:0);
   draw(scenery,nScene);draw(objects,nObj);
  }
  rebuild();frame=requestAnimationFrame(tick);
- dialog('Amplify Live Rescue','<p>The stage screens are dark. Walk towards the gold marker. Choose <b>Read alert</b> to hear from Katie.</p>'+controls,[['Start rescue',play],['Leave game',exit]]);
+ dialog('Amplify Live Rescue','<p>The stage screens are dark. Visit 8 parts of the rescue. Follow the gold markers. Start with <b>Read alert</b> at the gate.</p>'+controls,[['Start rescue',play],['Leave game',exit]]);
  } catch(error){graphicsError(error)}
  return ()=>retryStop?retryStop():stop();
 }

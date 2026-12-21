@@ -6,7 +6,7 @@ body{background:#f3f6fa;color:#172744}header{background:#172744;flex-wrap:wrap}m
 .bay-cover small,.brief-bay small,.itinerary small,.block-world small{font-weight:800;letter-spacing:.09em;color:#83efcf}
 .bay-cover .btn,.block-world button,.itinerary .btn{color:#122943;background:#79ebc5;border-radius:12px;box-shadow:0 4px #3ab295;font-weight:800;margin:.35rem 0}
 .bay-cover .safe{font-size:.94rem;color:#d2e6ed;margin:1.1rem 0 0}
-.coast,.island{background:#94c7d0 url('./preview-test8/port-clyde.png') center/cover no-repeat;min-height:250px}
+.coast,.island{background:#94c7d0 url('./bracken-bay.webp') center/cover no-repeat;min-height:250px}
 .route-strip{grid-template-columns:repeat(3,1fr);margin:1.3rem 0}
 .route-strip p,.access,.itinerary,.guide,.earned{background:white;padding:1.1rem;border-radius:16px;border:1px solid #d9e2ee;margin:.55rem 0}
 .route-strip b,.guide summary,.access summary,.itinerary small{color:#1c5869}
@@ -108,3 +108,5 @@ body:has(.harbour3){overflow:hidden}
 .bh-modal.compare .ticket{border:1px solid #70d9ec;padding:.55em}
 .harbour3 .bh-modal{overscroll-behavior:contain}
 @media(max-height:530px){.harbour3 .bh-modal.compare article{padding:12px}.bh-modal.compare h1{font-size:1.22rem}.bh-modal.compare p{margin:.26rem 0}.harbour3 .bh-modal.compare button{min-height:38px;padding:.43rem}}
+
+.island .pin.gold{background:#ffdb67;outline:3px solid #173254}.island .pin.closed{background:#ebf2fa;color:#334867;cursor:default}.activity-nav button:disabled{opacity:.63;cursor:default}.harbour3 .bh-modal{overflow:auto;align-items:safe center}.harbour3 .bh-modal article{max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box}.harbour3 .bh-modal.editing button{min-height:38px;padding:.48rem}.harbour3 .bh-modal.editing p{margin:.35rem 0}

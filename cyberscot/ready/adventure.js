@@ -32,16 +32,16 @@ function paint(markup){
  topOfLearningPage();
 }
 function welcome(){
- paint(`<section class="bay-cover"><div><small>CYBER READY • BRACKEN BAY</small><h1>Can you help Katie?</h1>
- <p>It’s festival week in Bracken Bay, a town on the Scottish coast. Katie has a message about a free weekend ticket to the Amplify Live music festival.</p>
- <p><b>Is the offer real?</b> Help Katie spot a trick.</p>
+ paint(`<section class="bay-cover"><div><small>START HERE · CYBER READY</small><h1>Meet Katie</h1>
+ <p>“Hi! I’m Katie. Amplify Live is a music festival here in Bracken Bay. Someone just sent me a free ticket offer. Is it a trick?”</p>
+ <p><b>Your job is to keep Katie and her friends safe online.</b> First, tap the line that asks for a secret. Then choose what Katie should do.</p>
  <a class="btn" href="#katie">Read Katie’s message →</a>
- <p class="safe">This is a game. Never use a real password or bank details.</p></div><div class="coast" role="img" aria-label="A seaside town and its festival"></div></section>
- <section class="route-strip"><p><b>1 · Head to the map</b><br>Visit four places around town.</p><p><b>2 · Find clues</b><br>Your clue book keeps them for you.</p><p><b>3 · Solve the case</b><br>Use your clues to help the crew.</p></section>
- <details class="access"><summary>Enter or change pupil code</summary>${pupilEntry(code)}</details><a href="#map">Go straight to the map</a><p id="sync" role="status"></p>`);bindEntry();
+ <p class="safe">It’s all pretend. Never type a real password or bank details. If you get stuck, read the tip and try again.</p></div><div class="coast" role="img" aria-label="The festival tent overlooking Bracken Bay"></div></section>
+ <section class="route-strip"><p><b>1 · Follow the map</b><br>Help Katie to open the map. Start at the festival gate. Follow the gold stop each time.</p><p><b>2 · Collect clues</b><br>Finish each step to save a tip in your clue book. Finish each stop to earn a badge. At the post office, there’s one last message to check after step 4.</p><p><b>3 · Save the show</b><br>Get all four badges. Use your clues to solve the final case and unlock the 3D rescue game.</p></section>
+ <details class="access"><summary>Enter or change pupil code</summary>${pupilEntry(code)}</details><p id="sync" role="status"></p>`);bindEntry();
 }
 function katie(){
- paint(`<a href="#intro">← Back</a><section class="activity"><small>KATIE’S PHONE</small><h1>Which line looks risky?</h1><p>Tap the line that asks for something Katie must keep secret.</p><div class="phone"><b>offers@free-ticket.example</b>
+ paint(`<a href="#intro">← Back</a><section class="activity"><small>MEET KATIE · PRACTICE</small><h1>Which line looks risky?</h1><p>Tap the line that asks for something Katie must keep secret.</p><div class="phone"><b>offers@free-ticket.example</b>
  <button>Hi Katie!</button><button>Get a free Amplify Live weekend ticket.</button><button data-risk>Send your full name, home address, email address and password.</button><button>Only ten minutes left!</button>
  <button class="claim">Claim your free ticket →</button></div><p role="status" id="reply"></p><div id="decision"></div></section>`);
  const say=t=>document.querySelector('#reply').textContent=t;
@@ -52,21 +52,22 @@ function katie(){
  document.querySelector('#decision').innerHTML='<button>Reply to the sender</button> <button>Ask the festival team using a number she already knows</button>';
  const choices=view.querySelectorAll('#decision button');
  choices[0].onclick=()=>say('The same person could lie again. How could Katie reach the real team?');
- choices[1].onclick=()=>{state.bayIntro=true;persist();paint('<section class="activity"><h1>Katie kept her password safe!</h1><p>We saved your first clue in your <b>clue book</b>. It keeps the tips you find as you play.</p><p>Next, open the map and choose <b>1 · Festival gate</b>. Leila needs your help.</p><a class="btn" href="#map">Open the map →</a></section>')};
+ choices[1].onclick=()=>{state.bayIntro=true;persist();paint('<section class="activity"><h1>Katie kept her password safe!</h1><p>A stranger could use her password to sign in as her. Katie checked with the real team instead. We saved this practice tip in your <b>clue book</b>.</p><p>Open the map. Your next task is <b>'+ (trail().find(m=>!m.done)?.title||'the final case') +'</b>.</p><a class="btn" href="#map">Open the map →</a></section>')};
  });
 }
 function book(){
- paint(`<a href="#map">← Town map</a><h1>My clue book</h1><p>Each step you finish adds a tip here.</p>${state.bayIntro?'<p>★ Katie • Check a surprise offer somewhere else. Keep your password secret.</p>':'<a href="#katie">Find Katie’s clue</a>'}<div class="cards">${trail().map((m,i)=>`<article class="card"><h2>${m.title}</h2><b>${m.done?'★ '+m.badge:m.score+' of 4 clues'}</b><ol>${m.ticks.map((t,j)=>'<li>'+(t?discoveries[i][j]:'Clue still hidden')+'</li>').join('')}</ol><a href="${m.url}">Visit ${m.title}</a></article>`).join('')}</div>`);
+ paint(`<a href="#map">← Town map</a><h1>My clue book</h1><p>Each step you finish adds a tip here.</p>${state.bayIntro?'<p>★ Katie • Check a surprise offer somewhere else. Keep your password secret.</p>':'<a href="#katie">Find Katie’s clue</a>'}<div class="cards">${trail().map((m,i)=>`<article class="card"><h2>${m.title}</h2><b>${m.done?'★ '+m.badge:m.score+' of 4 clues'}</b><ol>${m.ticks.map((t,j)=>'<li>'+(t?discoveries[i][j]:'Clue still hidden')+'</li>').join('')}</ol></article>`).join('')}</div>`);
 }
 function bayMap(){
  const places=trail(),next=places.find(m=>!m.done),score=places.reduce((s,m)=>s+m.score,0);
- paint(`<div class="bay-head"><a href="#intro">Meet Katie</a><a href="#book">▤ My clue book · ${score}/16 mission clues</a></div>
- <h1>Bracken Bay</h1><p>${next?'Follow the numbers or choose a place with your teacher.':'You earned all four badges!'}</p>
- <div class="atlas"><div class="island" role="group" aria-label="Town map">${places.map((m,i)=>`<a class="pin p${i}" href="${m.url}"><span>${m.done?'✓':i+1}</span>${m.title}</a>`).join('')}${!next&&state.baySolved?'<a class="pin p4" href="#harbour">★ Amplify Live Rescue</a>':''}</div>
- <section class="itinerary"><small>${next?'YOUR NEXT STOP':'YOUR LAST CASE'}</small><h2>${next?.title||'Save opening night'}</h2><p>${next?.goal||'A new message has reached the crew. Can you help?'}</p>
- <a class="btn" href="${next?.url||'#final'}">${next?'Go to '+next.title:state.baySolved?'Play again':'Open final case'} →</a>
- <ol>${places.map(m=>`<li><a href="${m.url}">${m.title}</a> <b>${m.done?'★':m.score===4?'Final check':m.score+'/4'}</b></li>`).join('')}</ol>
- ${next?'<p>Earn four badges to open the final case.</p>':''}</section></div>
+ const title=next?.title||(state.baySolved?'Amplify Live Rescue':'Save opening night');
+ paint(`<div class="bay-head"><strong>✓ Meet Katie</strong><a href="#book">My clue book · ${score}/16 clues</a></div>
+ <h1>Bracken Bay</h1><p>${next?'Follow the gold stop. Complete each step in order to earn a badge.':'You earned all four badges!'}</p>
+ <div class="atlas"><div class="island" role="group" aria-label="Town map">${places.map((m,i)=>m===next?`<a class="pin gold p${i}" href="${m.url}"><span>${i+1}</span>${m.title}</a>`:`<div class="pin closed p${i}"><span>${m.done?'✓':i+1}</span>${m.title}</div>`).join('')}</div>
+ <section class="itinerary"><small>${next?'STOP '+(places.indexOf(next)+1)+' OF 4':state.baySolved?'BONUS GAME':'FINAL CASE'}</small><h2>${title}</h2><p>${next?.goal||(state.baySolved?'Get the festival back on air.':'Use your clues to help the crew.')}</p>
+ <a class="btn" href="${next?.url||(state.baySolved?'#harbour':'#final')}">${next?(next.score?'Continue':'Start')+' · '+title:state.baySolved?'Play the rescue':'Open final case'} →</a>
+ <ol>${places.map(m=>`<li>${m.title} <b>${m.done?'✓ Done':m!==next?'Locked':m.score===4?'Final check':m.score+'/4'}</b></li>`).join('')}</ol>
+ ${next?'<p>Four badges open the final case.</p>':''}</section></div>
  <details class="access"><summary>Change pupil code or try the demo</summary>${pupilEntry(code)}</details><p id="sync" role="status"></p>`);
  bindEntry();
 }
