@@ -57,7 +57,7 @@ function katie(){
  });
 }
 function book(){
- paint(`<a href="#map">← Town map</a><h1>My clue book</h1><p>Each step you finish adds a tip here.</p>${state.bayIntro?'<p>★ Katie • Check a surprise offer somewhere else. Keep your password secret.</p>':'<a href="#katie">Find Katie’s clue</a>'}<div class="cards">${trail().map((m,i)=>`<article class="card"><h2>${m.title}</h2><b>${m.done?'★ '+m.badge:m.score+' of 4 clues'}</b><ol>${m.ticks.map((t,j)=>'<li>'+(t?(i===0&&state.community?.[j]?.gate?gateClues[j]:discoveries[i][j]):'Clue still hidden')+'</li>').join('')}</ol></article>`).join('')}</div>`);
+ paint(`<a href="#map">← Town map</a><h1>My clue book</h1><p>Each step you finish adds a tip here.</p>${state.bayIntro?'<p>★ Katie • Check a surprise offer somewhere else. Keep your password secret.</p>':'<a href="#katie">Find Katie’s clue</a>'}<div class="cards">${trail().map((m,i)=>`<article class="card"><h2>${m.title}</h2><b>${m.done?'★ '+m.badge:m.score+' of 4 clues'}</b><ol>${m.ticks.map((t,j)=>'<li>'+(t?(i===0&&state.community?.[j]?.gate?gateClues[j]:i>0?fieldJobs[stops[i][0]][j][4]:discoveries[i][j]):'Clue still hidden')+'</li>').join('')}</ol></article>`).join('')}</div>`);
 }
 function bayMap(){
  const places=trail(),next=places.find(m=>!m.done),score=places.reduce((s,m)=>s+m.score,0);
