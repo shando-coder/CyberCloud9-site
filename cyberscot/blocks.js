@@ -1,9 +1,9 @@
 'use strict';
-// Baybeat Rescue • Bracken Bay. All geometry and shading are generated locally.
+// Amplify Live Rescue • Bracken Bay. All geometry and shading are generated locally.
 function runHarbour(host,leave){
- host.innerHTML=`<section class="harbour3" tabindex="0" aria-label="Baybeat Rescue game">
+ host.innerHTML=`<section class="harbour3" tabindex="0" aria-label="Amplify Live Rescue game">
  <canvas aria-label="First-person view of Bracken Bay"></canvas>
- <div class="bh-top"><div><small>BAYBEAT RESCUE</small><strong class="bh-task"></strong></div><button class="bh-pause">Ⅱ <span>Pause</span></button></div>
+ <div class="bh-top"><div><small>AMPLIFY LIVE RESCUE</small><strong class="bh-task"></strong></div><button class="bh-pause">Ⅱ <span>Pause</span></button></div>
  <div class="bh-compass"></div><div class="bh-target">+</div>
  <div class="bh-info" role="status"></div>
  <div class="bh-bag"></div>
@@ -24,7 +24,7 @@ function runHarbour(host,leave){
   paused=true;keys={};drag=null;
   if(document.pointerLockElement===canvas)document.exitPointerLock();
   const pane=$('modal');pane.classList.remove('compare');pane.hidden=false;
-  pane.innerHTML='<article><small>BRACKEN BAY &nbsp; / &nbsp; BAYBEAT</small><h1>'+title+'</h1>'+body+'<div></div></article>';
+  pane.innerHTML='<article><small>BRACKEN BAY &nbsp; / &nbsp; AMPLIFY LIVE</small><h1>'+title+'</h1>'+body+'<div></div></article>';
   for(const [name,action] of buttons){const b=document.createElement('button');b.textContent=name;b.onclick=action;pane.querySelector('div').append(b)}
   pane.querySelector('button').focus({preventScroll:true});
  }
@@ -32,7 +32,7 @@ function runHarbour(host,leave){
  let retryStop;
  function graphicsError(error){
   cancelAnimationFrame(frame);
-  console.error('Baybeat Rescue graphics',error);
+  console.error('Amplify Live Rescue graphics',error);
   dialog('The harbour could not load','<p>Try starting the game again. Your course progress is safe.</p>',[['Try again',()=>{stop();retryStop=runHarbour(host,leave)}],['Leave game',exit]]);
  }
  on(canvas,'webglcontextlost',e=>{e.preventDefault();graphicsError('Graphics context lost')});
@@ -199,7 +199,7 @@ function runHarbour(host,leave){
  const site=(a,b,name,tag,ok=true)=>({x:a,z:b,name,tag,ok,used:false});
  const groups=[
  [site(0,13,'Gate computer','Read the alert')],
- [site(-15,8,'Cable A','baybeat.example',false),site(-12,8,'Cable B','baybeat-gift.example'),site(-9,8,'Cable C','baybeat.example',false)],
+ [site(-15,8,'Cable A','amplifylive.example',false),site(-12,8,'Cable B','amplifylive-gift.example'),site(-9,8,'Cable C','amplifylive.example',false)],
  [site(9,8,'Copy A','10:15 • checked',false),site(12,8,'Copy B','09:45 • unchecked',false),site(15,8,'Copy C','09:30 • checked')],
  [site(12,-3,'Battery 1','Collect'),site(15,-6,'Battery 2','Collect'),site(9,-6,'Battery 3','Collect')],
  [site(-15,-6,'Public internet','No pass'),site(-12,-6,'Stage crew','Staff pass',false),site(-9,-6,'Unknown device','No pass'),site(-12,-9,'Fake ticket shop','No pass')],
@@ -252,14 +252,14 @@ function runHarbour(host,leave){
   const o=usable();
   if(!o){aim();say('Walk towards the gold marker.');return}
   if(phase===0){
-   dialog('The stage is offline','<p>At <b>10:00</b> the screens went dark. A fake website has connected to the stage.</p><p>Katie checked the festival address. It is <b>baybeat.example</b>.</p><p>Follow the gold markers. At any cable, choose <b>Compare cables</b>.</p>',[['Find the cables',()=>{play();applyChoice(o)}]]);
+   dialog('The stage is offline','<p>At <b>10:00</b> the screens went dark. A fake website has connected to the stage.</p><p>Katie checked the festival address. It is <b>amplifylive.example</b>.</p><p>Follow the gold markers. At any cable, choose <b>Compare cables</b>.</p>',[['Find the cables',()=>{play();applyChoice(o)}]]);
   }else if(phase===1||phase===2||phase===4)inspectLinks();
   else applyChoice(o);
  }
  function inspectLinks(feedback=''){
   const cable=phase===1,backup=phase===2;
   const title=cable?'Which cable should you cut?':backup?'Which copy can you trust?':'Who can connect?';
-  const clue=cable?'The real address is <b>baybeat.example</b>. Cut the cable whose address does not match exactly.':backup?'The screens went dark at <b>10:00</b>. Pick a copy made <b>before 10:00</b> that the crew <b>checked</b>.':'A firewall controls who can connect. Only let devices with a <b>staff pass</b> through.';
+  const clue=cable?'The real address is <b>amplifylive.example</b>. Cut the cable whose address does not match exactly.':backup?'The screens went dark at <b>10:00</b>. Pick a copy made <b>before 10:00</b> that the crew <b>checked</b>.':'A firewall controls who can connect. Only let devices with a <b>staff pass</b> through.';
   const options=groups[phase].filter(t=>!t.used&&!t.checked);
   const current=usable()||options[0];
   const explain=feedback?'<p class="reason" role="status">'+feedback+'</p>':'';
@@ -270,7 +270,7 @@ function runHarbour(host,leave){
     const why=cable?o.name+' matches the real address. Look for the extra word.':backup?o.name+(o===groups[2][0]?' was made after the problem started. Check the time.':' was early enough, but nobody checked it. Look for both clues.'):o.ok?'This device has no staff pass. It should stay outside the network.':'The stage crew have a staff pass. They need to stay online.';
     inspectLinks(why);return;
    }
-   const reason=cable?'Cable B goes to baybeat-gift.example. The extra word “gift” makes it a different address.':backup?'Copy C was made at 09:30 and checked by the crew, before the fault. You have a safe copy to restore.':block?'You blocked a device with no staff pass. The crew can still run the show.':'The crew showed a staff pass. Keeping this link open lets them run the show.';
+   const reason=cable?'Cable B goes to amplifylive-gift.example. The extra word “gift” makes it a different address.':backup?'Copy C was made at 09:30 and checked by the crew, before the fault. You have a safe copy to restore.':block?'You blocked a device with no staff pass. The crew can still run the show.':'The crew showed a staff pass. Keeping this link open lets them run the show.';
    dialog(cable?'Fake link cut':backup?'Backup found':block?'Link blocked':'Crew connected','<p>'+reason+'</p>',[['Continue',()=>{play();applyChoice(o)}]]);
   }
   if(cable||backup){
@@ -289,7 +289,7 @@ function runHarbour(host,leave){
   if(phase===5){
    won=true;rebuild();x=0;z=-9;y=0;yaw=0;pitch=.26;
    [392,494,587,784,988].forEach((n,j)=>tone(n,j*.14));
-   $('task').textContent='Baybeat is back online!';
+   $('task').textContent='Amplify Live is back online!';
    $('info').textContent='★ You saved the show!';
    $('use').hidden=true;$('compass').hidden=true;
    return;
@@ -322,7 +322,7 @@ function runHarbour(host,leave){
   dialog('Paused','<p>'+hints[phase]+'</p>'+controls,[['Keep playing',play],['Face the next marker',()=>{aim();play()}],['Leave game',exit]]);
  }
  function finish(){
-  dialog('You saved Baybeat!','<p>You cut the fake link, chose a safe backup and blocked strangers while keeping the crew online.</p><p>★ Baybeat hero</p>',[['Play again',restart],['Finish',exit]]);
+  dialog('You saved Amplify Live!','<p>You cut the fake link, chose a safe backup and blocked strangers while keeping the crew online.</p><p>★ Amplify Live hero</p>',[['Play again',restart],['Finish',exit]]);
  }
  $('pause').onclick=pause;$('use').onclick=act;$('jump').onclick=jump;
  on(window,'keydown',e=>{
@@ -375,7 +375,7 @@ function runHarbour(host,leave){
   draw(scenery,nScene);draw(objects,nObj);
  }
  rebuild();frame=requestAnimationFrame(tick);
- dialog('Baybeat Rescue','<p>The stage screens are dark. Walk towards the gold marker. Choose <b>Read alert</b> to hear from Katie.</p>'+controls,[['Start rescue',play],['Leave game',exit]]);
+ dialog('Amplify Live Rescue','<p>The stage screens are dark. Walk towards the gold marker. Choose <b>Read alert</b> to hear from Katie.</p>'+controls,[['Start rescue',play],['Leave game',exit]]);
  } catch(error){graphicsError(error)}
  return ()=>retryStop?retryStop():stop();
 }

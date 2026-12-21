@@ -33,7 +33,7 @@ function paint(markup){
 }
 function welcome(){
  paint(`<section class="bay-cover"><div><small>CYBER READY • BRACKEN BAY</small><h1>Can you help Katie?</h1>
- <p>It’s festival week in Bracken Bay, a town on the Scottish coast. Katie has a message about a free weekend ticket to the Baybeat music festival.</p>
+ <p>It’s festival week in Bracken Bay, a town on the Scottish coast. Katie has a message about a free weekend ticket to the Amplify Live music festival.</p>
  <p><b>Is the offer real?</b> Help Katie spot a trick.</p>
  <a class="btn" href="#katie">Read Katie’s message →</a>
  <p class="safe">This is a game. Never use a real password or bank details.</p></div><div class="coast" role="img" aria-label="A seaside town and its festival"></div></section>
@@ -42,7 +42,7 @@ function welcome(){
 }
 function katie(){
  paint(`<a href="#intro">← Back</a><section class="activity"><small>KATIE’S PHONE</small><h1>Which line looks risky?</h1><p>Tap the line that asks for something Katie must keep secret.</p><div class="phone"><b>offers@free-ticket.example</b>
- <button>Hi Katie!</button><button>Get a free Baybeat weekend ticket.</button><button data-risk>Send your full name, home address, email address and password.</button><button>Only ten minutes left!</button>
+ <button>Hi Katie!</button><button>Get a free Amplify Live weekend ticket.</button><button data-risk>Send your full name, home address, email address and password.</button><button>Only ten minutes left!</button>
  <button class="claim">Claim your free ticket →</button></div><p role="status" id="reply"></p><div id="decision"></div></section>`);
  const say=t=>document.querySelector('#reply').textContent=t;
  view.querySelectorAll('.phone button').forEach((b,i)=>b.onclick=()=>{
@@ -62,7 +62,7 @@ function bayMap(){
  const places=trail(),next=places.find(m=>!m.done),score=places.reduce((s,m)=>s+m.score,0);
  paint(`<div class="bay-head"><a href="#intro">Meet Katie</a><a href="#book">▤ My clue book · ${score}/16 mission clues</a></div>
  <h1>Bracken Bay</h1><p>${next?'Follow the numbers or choose a place with your teacher.':'You earned all four badges!'}</p>
- <div class="atlas"><div class="island" role="group" aria-label="Town map">${places.map((m,i)=>`<a class="pin p${i}" href="${m.url}"><span>${m.done?'✓':i+1}</span>${m.title}</a>`).join('')}${!next&&state.baySolved?'<a class="pin p4" href="#harbour">★ Baybeat Rescue</a>':''}</div>
+ <div class="atlas"><div class="island" role="group" aria-label="Town map">${places.map((m,i)=>`<a class="pin p${i}" href="${m.url}"><span>${m.done?'✓':i+1}</span>${m.title}</a>`).join('')}${!next&&state.baySolved?'<a class="pin p4" href="#harbour">★ Amplify Live Rescue</a>':''}</div>
  <section class="itinerary"><small>${next?'YOUR NEXT STOP':'YOUR LAST CASE'}</small><h2>${next?.title||'Save opening night'}</h2><p>${next?.goal||'A new message has reached the crew. Can you help?'}</p>
  <a class="btn" href="${next?.url||'#final'}">${next?'Go to '+next.title:state.baySolved?'Play again':'Open final case'} →</a>
  <ol>${places.map(m=>`<li><a href="${m.url}">${m.title}</a> <b>${m.done?'★':m.score===4?'Final check':m.score+'/4'}</b></li>`).join('')}</ol>
@@ -73,13 +73,13 @@ function bayMap(){
 function finale(){
  if(!trail().every(m=>m.done))return bayMap();
  const rounds=[
- ['A new account called “Baybeat Help” says, “Your ticket is broken. Send a photo of the code now!”','What will you do?',['Send the picture','Open the festival app yourself','Ask the sender if they are real'],1,'Someone can use a copy of your ticket. Find a way to check without the sender.'],
+ ['A new account called “Amplify Live Help” says, “Your ticket is broken. Send a photo of the code now!”','What will you do?',['Send the picture','Open the festival app yourself','Ask the sender if they are real'],1,'Someone can use a copy of your ticket. Find a way to check without the sender.'],
  ['The real team confirms it’s a trick. Jamie sent a sign-in code and sees a new login.','How can Jamie stop them?',['Use the real app to sign out other devices, change the password and get help','Delete the chat and wait','Send one more code'],0,'Deleting a chat leaves the other person signed in.'],
  ['Jamie wants to warn the class. His screenshot shows his address and ticket.','What can he share?',['The whole screenshot','The ticket with his name covered','A warning in his own words with no private details'],2,'Think about what someone could copy.'],
  ['The crew want to know what happened.','How will you tell them?',['Post the chat in public','Report the account privately through the real app','Forward the link to friends'],1,'Get the report to the people who can help without spreading the link.']
  ];
  function stage(i){
- if(i===rounds.length){state.bayRound=0;state.baySolved=true;persist();paint('<section class="activity"><small>★ BRACKEN BAY • CASE SOLVED</small><h1>Case solved!</h1><p>Jamie has his account back. The crew have warned the crowd without sharing his details.</p><h2>★ You unlocked Baybeat Rescue</h2><p>The stage screens are dark. Can you get the show back online? This extra game is just for fun.</p><p><a class="btn" href="#harbour">Play Baybeat Rescue →</a></p><a href="#book">See my badges</a> <a href="#map">Back to town</a></section>');return}
+ if(i===rounds.length){state.bayRound=0;state.baySolved=true;persist();paint('<section class="activity"><small>★ BRACKEN BAY • CASE SOLVED</small><h1>Case solved!</h1><p>Jamie has his account back. The crew have warned the crowd without sharing his details.</p><h2>★ You unlocked Amplify Live Rescue</h2><p>The stage screens are dark. Can you get the show back online? This extra game is just for fun.</p><p><a class="btn" href="#harbour">Play Amplify Live Rescue →</a></p><a href="#book">See my badges</a> <a href="#map">Back to town</a></section>');return}
  const [story,q,options,key,hint]=rounds[i];
  paint(`<a href="#map">← Map</a><section class="activity"><small>OPENING NIGHT • ${i+1} / 4</small><h1>${q}</h1><p>${story}</p><div class="phone">${options.map(o=>'<button>'+o+'</button>').join('')}</div><p role="status"></p><a href="#book">Read my clues</a></section>`);
  view.querySelectorAll('.phone button').forEach((b,j)=>b.onclick=()=>{if(j===key){state.bayRound=i+1;persist();stage(i+1);}else view.querySelector('[role=status]').textContent=hint});

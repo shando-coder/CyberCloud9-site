@@ -40,7 +40,7 @@ const missions=[
           {
             "prompt": "Two visitors see “Our website is down”. What should the ticket desk report?",
             "options": [
-              "Both services are unavailable; visitors may lose confidence in Baybeat.",
+              "Both services are unavailable; visitors may lose confidence in Amplify Live.",
               "Only tickets are unavailable; stage times remain on that website.",
               "Both services are unavailable; the whole festival must be cancelled."
             ],
@@ -427,7 +427,7 @@ const missions=[
     "number": 4,
     "title": "The Digital Footprint Trail",
     "badge": "Privacy Planner",
-    "intro": "Rowan is going to Baybeat and wants to share the day with friends. The festival crew wants its updates to be fun without exposing private details or sharing someone else’s photo without permission. Help Rowan edit a post, choose its audience and respond safely to pressure.",
+    "intro": "Rowan is going to Amplify Live and wants to share the day with friends. The festival crew wants its updates to be fun without exposing private details or sharing someone else’s photo without permission. Help Rowan edit a post, choose its audience and respond safely to pressure.",
     "lessons": "9–10",
     "steps": [
       {
@@ -435,7 +435,7 @@ const missions=[
         "time": 15,
         "brief": "A digital footprint includes things you post and things others share about you. Rowan has paused before sharing. Read her made-up draft. What could someone learn from it?",
         "source": "Rowan’s unpublished draft",
-        "evidence": "Rowan is getting ready for Baybeat. She wants her friends to see how excited she is. She’s just moved and wants her friends to know where to meet. Before she taps Share, she shows you her draft and asks, “Is this OK to post?”",
+        "evidence": "Rowan is getting ready for Amplify Live. She wants her friends to see how excited she is. She’s just moved and wants her friends to know where to meet. Before she taps Share, she shows you her draft and asks, “Is this OK to post?”",
         "questions": [
           {
             "prompt": "Which two clues in the caption show where Rowan is now?",
@@ -455,7 +455,7 @@ const missions=[
               "The saved screenshot proves which visitor originally bought the ticket."
             ],
             "answer": 0,
-            "hint": "At Baybeat, each ticket QR code can be used once. Think about what happens if someone with a copy reaches the gate first."
+            "hint": "At Amplify Live, each ticket QR code can be used once. Think about what happens if someone with a copy reaches the gate first."
           },
           {
             "prompt": "What should Rowan do before she taps Share?",
@@ -534,7 +534,7 @@ const missions=[
         "time": 25,
         "brief": "You can stop a conversation and ask for help. A helpful response protects the person involved and avoids spreading the material.",
         "source": "Three messages after the show",
-        "evidence": "Someone Rowan only knows from a game asks them to share their live location at Baybeat. A festival group chat shares a hurtful edit of Euan’s photo. A “Baybeat prize” form asks for a birthday and home address before explaining the draw.",
+        "evidence": "Someone Rowan only knows from a game asks them to share their live location at Amplify Live. A festival group chat shares a hurtful edit of Euan’s photo. A “Amplify Live prize” form asks for a birthday and home address before explaining the draw.",
         "questions": [
           {
             "prompt": "A player keeps asking. What should Rowan do?",
