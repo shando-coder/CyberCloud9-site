@@ -52,3 +52,49 @@ summary{cursor:pointer;font-weight:750}
 .ticket-preview{color:#173254;border:0;border-radius:20px;max-width:min(90vw,420px);padding:2rem}.ticket-preview::backdrop{background:#09223eaa}
 .block-world .terrain svg{touch-action:manipulation}.terrain g[data-cell]{cursor:pointer}.terrain g[data-cell]:hover path:last-of-type{stroke:#fff;stroke-width:3}
 .block-world .console button{min-width:0;width:auto}.block-world .console .pad button{width:50px}
+
+.harbour3{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#153353;touch-action:none;user-select:none;color:white;font:600 clamp(14px,1.3vw,19px)/1.35 system-ui;isolation:isolate;outline:none!important}
+.harbour3 *{box-sizing:border-box}
+body:has(.harbour3){overflow:hidden}
+.harbour3 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;image-rendering:pixelated}
+.harbour3 canvas:active{cursor:grabbing}
+.harbour3 button{cursor:pointer;border:2px solid #ecffff66;border-radius:10px;padding:.68em .95em;min-height:44px;color:white;font:inherit;letter-spacing:0;line-height:1.2;background:#112441eb;box-shadow:0 4px 0 #081b31;margin:0;touch-action:none;white-space:normal;width:auto}
+.harbour3 button:active{transform:translateY(3px);box-shadow:none}
+.harbour3 button:focus-visible{outline:3px solid #ffc349;outline-offset:4px}
+.bh-top,.bh-touch{position:absolute;left:2%;right:2%;top:3%;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;gap:10px}
+.bh-top button,.bh-touch button{pointer-events:auto}
+.bh-top div,.bh-info,.bh-bag,.bh-compass{background:#0a1e38e8;box-shadow:0 3px 0 #0c1a3270;border-radius:10px;padding:.65em 1em;pointer-events:none}
+.bh-top div{border-left:5px solid #7bf4c6}
+.bh-top small,.bh-modal small{display:block;font:800 .76em/1.6 monospace;letter-spacing:.14em;color:#7bf4c6}
+.bh-target,.bh-info,.bh-compass,.bh-use,.bh-bag{position:absolute}
+.bh-target,.bh-info,.bh-compass,.bh-use{left:50%;transform:translateX(-50%);text-align:center}
+.bh-target{top:calc(50% - .7em);text-shadow:1px 1px 2px #000;font:600 26px monospace;pointer-events:none}
+.bh-compass{top:4%;color:#ffe481}
+.bh-info{bottom:15%;max-width:36em;width:53%;font-weight:550}
+.bh-bag{right:2%;top:15%;color:#85ffea}
+.harbour3 .bh-use,.harbour3 .bh-modal button:first-child{background:#75f7cd;color:#0b2840;font-weight:850;box-shadow:0 4px 0 #158675}
+.harbour3 .bh-use{bottom:5%}.harbour3 .bh-use:active{transform:translate(-50%,3px)}
+.bh-touch{top:auto;bottom:5%;align-items:flex-end}
+.bh-pad{display:grid;grid-template-columns:repeat(3,50px);gap:5px}
+.harbour3 .bh-pad button{padding:0;width:50px;height:48px;background:#112441af}
+.bh-pad button:first-child{grid-column:2}.bh-pad button:nth-child(2){grid-column:1}
+.bh-modal{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#06152dbd,#15395627);overflow:auto;padding:1em;touch-action:pan-y}
+.harbour3 [hidden]{display:none!important}
+.bh-modal article{background:#102542ef;max-width:31em;padding:clamp(18px,4vw,44px);box-shadow:0 8px 0 #071832;border:1px solid #74fad760;border-radius:16px;margin:auto auto auto 6vw}
+.bh-modal h1{font:900 clamp(28px,4vw,56px)/1 system-ui;color:#fff;letter-spacing:-.045em;margin:.25em 0 .45em}
+.bh-modal p{font-weight:450;margin:.8em 0;color:#f5f8ff}
+.bh-modal article>div{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.3em}
+@media(max-width:980px){
+ .bh-compass{top:19%;font-size:.94em}.bh-bag{top:3%;right:14%;font-size:.87em}.bh-info{bottom:19%;width:48%}
+ .bh-pause span{display:none}.bh-pad{grid-template-columns:repeat(3,43px)}.harbour3 .bh-pad button{width:43px;height:44px}
+}
+@media(max-width:650px){
+ .bh-top div{max-width:76%}.bh-bag{top:23%;right:2%;padding:.45em}.bh-compass{top:15%;width:max-content;max-width:95%}
+ .bh-info{bottom:25%;width:94%}.bh-modal article{margin:auto}
+ .harbour3 .bh-use{left:auto;right:2%;bottom:13%;transform:none;max-width:52%}.harbour3 .bh-use:active{transform:none}
+}
+@media(max-height:510px){
+ .bh-top{top:2%}.bh-top div{font-size:12px;padding:.4em .7em}.bh-compass{top:19%;padding:.4em}.bh-bag{top:3%;right:13%;font-size:12px}
+ .bh-info{bottom:20%;width:48%;font-size:12px;padding:.45em}.bh-modal article{margin:auto;padding:14px}.bh-modal p{margin:.45em 0}
+ .harbour3 .bh-use{bottom:4%;font-size:13px}.bh-touch{bottom:4%}
+}

@@ -60,9 +60,9 @@ function book(){
 }
 function bayMap(){
  const places=trail(),next=places.find(m=>!m.done),score=places.reduce((s,m)=>s+m.score,0);
- paint(`<div class="bay-head"><a href="#intro">Meet Katie</a><a href="#book">▤ My clue book · ${score}/16 mission clues</a><a href="#shop">Block Harbour</a></div>
+ paint(`<div class="bay-head"><a href="#intro">Meet Katie</a><a href="#book">▤ My clue book · ${score}/16 mission clues</a></div>
  <h1>Bracken Bay</h1><p>${next?'Follow the numbers or choose a place with your teacher.':'You earned all four badges!'}</p>
- <div class="atlas"><div class="island" role="group" aria-label="Town map">${places.map((m,i)=>`<a class="pin p${i}" href="${m.url}"><span>${m.done?'✓':i+1}</span>${m.title}</a>`).join('')}<a class="pin p4" href="#shop">★ Game shop</a></div>
+ <div class="atlas"><div class="island" role="group" aria-label="Town map">${places.map((m,i)=>`<a class="pin p${i}" href="${m.url}"><span>${m.done?'✓':i+1}</span>${m.title}</a>`).join('')}${!next&&state.baySolved?'<a class="pin p4" href="#harbour">★ Block Harbour</a>':''}</div>
  <section class="itinerary"><small>${next?'YOUR NEXT STOP':'YOUR LAST CASE'}</small><h2>${next?.title||'Save opening night'}</h2><p>${next?.goal||'A new message has reached the crew. Can you help?'}</p>
  <a class="btn" href="${next?.url||'#final'}">${next?'Go to '+next.title:state.baySolved?'Play again':'Open final case'} →</a>
  <ol>${places.map(m=>`<li><a href="${m.url}">${m.title}</a> <b>${m.done?'★':m.score===4?'Final check':m.score+'/4'}</b></li>`).join('')}</ol>
@@ -79,14 +79,16 @@ function finale(){
  ['The crew want to know what happened.','How will you tell them?',['Post the chat in public','Report the account privately through the real app','Forward the link to friends'],1,'Get the report to the people who can help without spreading the link.']
  ];
  function stage(i){
- if(i===rounds.length){state.bayRound=0;state.baySolved=true;persist();paint('<section class="activity"><small>★ BRACKEN BAY • CASE SOLVED</small><h1>The gates are open!</h1><p>Jamie has his account back. The crew have warned the crowd without sharing his details.</p><a class="btn" href="#book">See my badges</a> <a href="#map">Back to town</a></section>');return}
+ if(i===rounds.length){state.bayRound=0;state.baySolved=true;persist();paint('<section class="activity"><small>★ BRACKEN BAY • CASE SOLVED</small><h1>Case solved!</h1><p>Jamie has his account back. The crew have warned the crowd without sharing his details.</p><h2>★ You unlocked Block Harbour</h2><p>The stage screens are dark. Can you get the show back online? This extra game is just for fun.</p><p><a class="btn" href="#harbour">Play Block Harbour →</a></p><a href="#book">See my badges</a> <a href="#map">Back to town</a></section>');return}
  const [story,q,options,key,hint]=rounds[i];
  paint(`<a href="#map">← Map</a><section class="activity"><small>OPENING NIGHT • ${i+1} / 4</small><h1>${q}</h1><p>${story}</p><div class="phone">${options.map(o=>'<button>'+o+'</button>').join('')}</div><p role="status"></p><a href="#book">Read my clues</a></section>`);
  view.querySelectorAll('.phone button').forEach((b,j)=>b.onclick=()=>{if(j===key){state.bayRound=i+1;persist();stage(i+1);}else view.querySelector('[role=status]').textContent=hint});
  }stage([1,2,3].includes(state.bayRound)?state.bayRound:0);
 }
+
+let closeHarbour;
 function arcade(){
- paint('<a href="#map">← Town map</a><h1>Block Harbour</h1><p>Pick a short game. You can play again or leave at any time. Your score here does not count towards your course.</p><div class="bay-head">'+blockNames.map((s,i)=>'<button data-level="'+i+'">'+s+'</button>').join('')+'</div><div id="arcade"></div>');
- const play=i=>{document.querySelector('#arcade').innerHTML=blockPanel(i);bindBlocks(view)};
- view.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>play(+b.dataset.level));play(0);
+ if(!state.baySolved||!trail().every(m=>m.done)){location.replace('#map');return}
+ paint('<div id="harbour-slot"></div>');
+ closeHarbour=runHarbour(document.getElementById('harbour-slot'),()=>{location.hash='map'});
 }

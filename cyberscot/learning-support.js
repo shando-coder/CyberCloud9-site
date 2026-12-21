@@ -29,13 +29,11 @@ const cyberExtensions={
 };
 function escapeLearningText(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
- // Replayable enrichment, deliberately separate from assessed choices and completion.
  function extensionPanel(mission,step,value=''){
  const [,task,review]=cyberExtensions[mission][step];
- const level=step===4?4:['community','inbox','vault','footprint'].indexOf(mission);
- return '<details class="extension" data-bonus-mission="'+mission+'" data-bonus-step="'+step+'"><summary>★ Play · '+blockNames[level]+'</summary><p>Play for fun or skip this game.</p>'+blockPanel(level,step)+'<details><summary>Extra detective notebook (optional)</summary><p>'+escapeLearningText(task)+'</p><label for="extension-notes">Your ideas (optional)</label><textarea id="extension-notes" rows="5" maxlength="4000">'+escapeLearningText(value)+'</textarea><p>'+escapeLearningText(review)+'</p><p class="extension-save" role="status"></p></details></details>';
+ return '<details class="extension"><summary>Extra detective notebook (optional)</summary><p>'+escapeLearningText(task)+'</p><label for="extension-notes">Your ideas (optional)</label><textarea id="extension-notes" rows="5" maxlength="4000">'+escapeLearningText(value)+'</textarea><p>'+escapeLearningText(review)+'</p><p class="extension-save" role="status"></p></details>';
 }
-function bindExtension(save){bindBlocks();const input=document.getElementById('extension-notes');if(input)input.oninput=()=>{save(input.value);document.querySelector('.extension-save').textContent='Notes kept with your practice on this browser.';};}
+function bindExtension(save){const input=document.getElementById('extension-notes');if(input)input.oninput=()=>{save(input.value);document.querySelector('.extension-save').textContent='Notes kept with your practice on this browser.';};}
 function topOfLearningPage(){
  const heading=document.querySelector('#view h1, #view h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
  window.scrollTo({top:0,left:0,behavior:'instant'});

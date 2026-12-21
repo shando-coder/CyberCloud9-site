@@ -74,10 +74,11 @@ async function openRecord(key){
   }catch{if(location.hash==='#record='+key)view.innerHTML='<a href="#home">All missions</a><p>This record could not be opened. Check the link and connection.</p>'}
 }
 function route(){
+  if(closeHarbour){closeHarbour();closeHarbour=null;}
   if(opening)return;
   const key=/^#record=([a-f0-9]{48})$/.exec(location.hash);
   if(key){openRecord(key[1]);return}
-  hints=[];view.onchange=null;const page=new Map([['#map',bayMap],['#festival',bayMap],['#intro',welcome],['#katie',katie],['#book',book],['#shop',arcade],['#final',finale]]).get(location.hash);if(page){page();return}const m=missions.find(x=>x.id===location.hash.slice(1));
+  hints=[];view.onchange=null;const page=new Map([['#map',bayMap],['#festival',bayMap],['#intro',welcome],['#katie',katie],['#book',book],['#harbour',arcade],['#final',finale]]).get(location.hash);if(page){page();return}const m=missions.find(x=>x.id===location.hash.slice(1));
   if(!m){home();topOfLearningPage();return}activeStep=records(m).findIndex(x=>!x.passed);if(activeStep<0)activeStep=3;activity(m);topOfLearningPage();
 }
 const queryCode=new URLSearchParams(location.search).get('code');
