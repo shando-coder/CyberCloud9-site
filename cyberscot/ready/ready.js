@@ -50,6 +50,8 @@ function pageFeedback(m,s,r){
  return '<b>You have '+(4-hints.length)+' of 4 decisions right. Keep going!</b><br>Try these clues. '+[...new Set(hints.map(i=>s.questions[i].hint))].join(' ')+' Then try again.';
 }
 function activity(m,focus=false){
+  if(m.id==="vault"||m.id==="footprint")return playField(m.id);
+  if(m.id==="community")return festivalGate(m);
   const rs=records(m),s=m.steps[activeStep],r=rs[activeStep],done=count(m)===4;
   const harbour=m.id==='community';
   const n=m.number-1;

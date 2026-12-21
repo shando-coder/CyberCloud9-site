@@ -1,0 +1,32 @@
+.field .workbench{min-width:0;overflow-wrap:anywhere}
+.field .tools{display:flex;flex-wrap:wrap;gap:.6rem;margin:.85rem 0}
+.field .device{border:1px solid #b9cfdd;border-radius:10px;overflow:hidden;margin:0 0 1rem;background:#f5f9fc}
+.field .device>small{background:#224665;color:#fff;display:block;padding:.65rem 1rem;font-weight:650}
+.field .device>div{padding:1rem}
+.field .device>div>button{display:block;width:100%;margin:.25rem 0;text-align:left}
+.field .device button{background:white;color:#113c61;border-color:#a9bfd0;font-size:.97rem}
+.field button.chosen{background:#ffe499;color:#143453;border-color:#b27c19}
+.field button.chosen:before{content:"✓ "}
+.field .twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.field .digits{font:bold 2rem monospace;letter-spacing:.15em;text-align:center;margin:.6rem 0}
+.field .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}
+.field .pad button{padding:.35rem}
+.field .pad button:last-child{grid-column:2}
+.camera{position:relative;width:min(100%,370px);margin:auto;overflow:hidden;border-radius:10px;aspect-ratio:1;background:#203751}
+.portrait{position:absolute;inset:0;transform-origin:77% 52%}
+.camera.crop .portrait{clip-path:inset(0 38% 0 0)}
+.camera.crop:not(.zoom) .portrait{transform:translateX(19%)}
+.camera.zoom .portrait{transform:scale(2.1)}
+.camera.crop.zoom .portrait{clip-path:none}
+.portrait img{display:block;width:100%;height:100%;object-fit:cover}
+.handset{position:absolute;top:33%;left:66%;width:23%;height:36%;transform:rotate(-10deg);background:white;color:#162e47;border:3px solid #1f2733;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;border-radius:6px;overflow:hidden;font:bold clamp(6px,1.2vw,9px) Arial}
+.field .handset button{border:0;background:white;color:#142b42;font:bold clamp(6px,1.15vw,9px) Arial;padding:0;min-height:18%;width:100%}
+.field .handset button:first-of-type{height:49%}
+.field .handset button.chosen{background:#173254;color:white}
+.fakecode{display:block;margin:auto;width:60%;height:100%;background:repeating-conic-gradient(#102033 0 25%,white 0 50%) 0 0/9px 9px;border:3px double #163443}
+@media(max-width:860px){.field .twins{grid-template-columns:1fr}.field .device>div{padding:.7rem}}
+.field .posterpattern{display:block;width:70px;height:70px;border:7px double #173353;background:repeating-conic-gradient(#173353 0 25%,white 0 50%) 0 0/10px 10px;margin:.4rem auto}
+.field .twins .device:last-child .posterpattern{background-size:8px 8px}
+.field .device button:focus-visible{outline:3px solid #b34b00}
+.field .device button:disabled{opacity:.7}
+.field .device button{overflow-wrap:anywhere}
