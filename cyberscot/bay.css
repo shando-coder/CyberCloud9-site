@@ -1,0 +1,112 @@
+body{background:#f3f6fa;color:#172744}header{background:#172744;flex-wrap:wrap}main{max-width:1100px}
+.bay-cover,.atlas,.route-strip,.play-space{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
+.bay-cover,.brief-bay{border-radius:24px;background:#173254;color:white;overflow:hidden;margin:1rem 0}
+.bay-cover>div:first-child,.brief-bay,.itinerary{padding:clamp(1.25rem,3vw,2.4rem)}
+.bay-cover h1,.brief-bay h1{font-size:clamp(2rem,4vw,3.3rem);letter-spacing:-.04em;margin:.6rem 0 1rem}
+.bay-cover small,.brief-bay small,.itinerary small,.block-world small{font-weight:800;letter-spacing:.09em;color:#83efcf}
+.bay-cover .btn,.block-world button,.itinerary .btn{color:#122943;background:#79ebc5;border-radius:12px;box-shadow:0 4px #3ab295;font-weight:800;margin:.35rem 0}
+.bay-cover .safe{font-size:.94rem;color:#d2e6ed;margin:1.1rem 0 0}
+.coast,.island{background:#94c7d0 url('./bracken-bay.webp') center/cover no-repeat;min-height:250px}
+.route-strip{grid-template-columns:repeat(3,1fr);margin:1.3rem 0}
+.route-strip p,.access,.itinerary,.guide,.earned{background:white;padding:1.1rem;border-radius:16px;border:1px solid #d9e2ee;margin:.55rem 0}
+.route-strip b,.guide summary,.access summary,.itinerary small{color:#1c5869}
+summary{cursor:pointer;font-weight:750}
+.bay-head,.game-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;margin:.5rem 0 1rem}
+.bay-head a{font-weight:750;color:#28406b}
+.atlas{grid-template-columns:1.8fr 1fr}
+.island{position:relative;border-radius:22px;min-height:410px;box-shadow:inset 0 0 0 1px #15466026}
+.pin{position:absolute;transform:translate(-50%,-50%);background:#fff;color:#173254;font-weight:800;text-decoration:none;box-shadow:0 5px 0 #16385c,0 10px 20px #152f5850;padding:.55rem .8rem;border-radius:14px;white-space:nowrap;font-size:clamp(.85rem,1.5vw,1rem)}
+.pin span{background:#19395d;border-radius:100%;padding:.16rem .5rem;color:#fff;margin-right:.4rem}
+.pin:after{content:'';position:absolute;left:46%;top:106%;border:9px solid transparent;border-top-color:#16385c}
+.pin:hover,.pin:focus-visible,.pin.p4{background:#ffdf83}
+.p0{left:26%;top:25%}.p1{left:72%;top:17%}.p2{left:30%;top:58%}.p3{left:77%;top:67%}.p4{left:49%;top:85%}
+.itinerary{margin:0;padding:1.5rem}.itinerary li{padding:.45rem 0}.itinerary ol{padding-left:1.35rem}.itinerary li b{float:right;color:#19635d}
+.phone{max-width:540px;padding:1.1rem;border-radius:22px;background:#e5eff6;border:4px solid #1a3457;display:grid;gap:.6rem;margin:1rem 0;overflow-wrap:anywhere}
+.phone button,.bar .subtle{background:#fff;color:#192f51;text-align:left;border:1px solid #b6cce1;white-space:normal}
+.phone button:hover,.phone button:focus-visible,.earned{background:#dbf8eb;color:#12493e}
+.phone .claim{color:white;background:#674099}
+#decision button{margin:.4rem;white-space:normal;max-width:100%}
+.activity .learn-panel,.activity .guide{margin:.75rem 0}.activity fieldset,.activity .setting{min-width:0;margin:1.25rem 0}
+.activity .choice:has(input:checked){background:#e1fbf2;border-color:#157361}
+.block-world{color:#fff;background:#142c4a;padding:clamp(.85rem,2vw,1.5rem);border-radius:20px;margin:1rem 0}
+.block-world h3,.block-world p,.block-world b{color:inherit}
+.block-world p{max-width:68ch}.block-world small{font-size:.87rem;letter-spacing:.02em}
+.play-space{grid-template-columns:minmax(0,2fr) minmax(210px,1fr);align-items:center;margin-bottom:1rem}
+.terrain{background:linear-gradient(#72d8e9,#379cbf);border-radius:16px;overflow:hidden;padding:.3rem}
+.terrain svg{display:block;width:100%;height:auto}
+.console{text-align:center}.console .tell{min-height:3.25em;font-size:1rem;margin:.4rem auto}
+.block-world .again{background:transparent;color:#fff;box-shadow:none;text-decoration:underline}
+.pad{display:grid;grid-template-columns:repeat(3,50px);gap:4px;justify-content:center}
+.pad button{padding:.25rem;font-size:1.4rem;height:44px;margin:2px;background:#f0f8ff;box-shadow:0 3px #88afcb;touch-action:manipulation}
+.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}
+.block-world button:active{transform:translateY(3px)}
+:focus-visible{outline:4px solid #e77825;outline-offset:3px}
+@media(max-width:760px){
+ .bay-cover,.atlas,.route-strip,.play-space{grid-template-columns:1fr;gap:.6rem}
+ .bay-cover .coast{min-height:160px;grid-row:1}.route-strip p{margin:0}
+ .island{min-height:335px}.pin{font-size:.8rem;padding:.5rem .42rem}.p0{left:28%;top:32%}.p1{left:72%;top:12%}.p2{left:27%;top:57%}.p3{left:75%;top:69%}
+ .terrain{max-width:440px;margin:auto;width:100%}.block-world{margin:.6rem 0}.block-world .tell{min-height:2.5em}
+ .activity select,.panel select{width:100%;white-space:normal;max-width:100%}
+ .bay-head{font-size:.94rem}.itinerary{padding:1rem}
+}
+.ticket-preview{color:#173254;border:0;border-radius:20px;max-width:min(90vw,420px);padding:2rem}.ticket-preview::backdrop{background:#09223eaa}
+.block-world .terrain svg{touch-action:manipulation}.terrain g[data-cell]{cursor:pointer}.terrain g[data-cell]:hover path:last-of-type{stroke:#fff;stroke-width:3}
+.block-world .console button{min-width:0;width:auto}.block-world .console .pad button{width:50px}
+
+.harbour3{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#153353;touch-action:none;user-select:none;color:white;font:600 clamp(14px,1.3vw,19px)/1.35 system-ui;isolation:isolate;outline:none!important}
+.harbour3 *{box-sizing:border-box}
+body:has(.harbour3){overflow:hidden}
+.harbour3 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;image-rendering:pixelated}
+.harbour3 canvas:active{cursor:grabbing}
+.harbour3 button{cursor:pointer;border:2px solid #ecffff66;border-radius:10px;padding:.68em .95em;min-height:44px;color:white;font:inherit;letter-spacing:0;line-height:1.2;background:#112441eb;box-shadow:0 4px 0 #081b31;margin:0;touch-action:none;white-space:normal;width:auto}
+.harbour3 button:active{transform:translateY(3px);box-shadow:none}
+.harbour3 button:focus-visible{outline:3px solid #ffc349;outline-offset:4px}
+.bh-top,.bh-touch{position:absolute;left:2%;right:2%;top:3%;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;gap:10px}
+.bh-top button,.bh-touch button{pointer-events:auto}
+.bh-top div,.bh-info,.bh-bag,.bh-compass{background:#0a1e38e8;box-shadow:0 3px 0 #0c1a3270;border-radius:10px;padding:.65em 1em;pointer-events:none}
+.bh-top div{border-left:5px solid #7bf4c6}
+.bh-top small,.bh-modal small{display:block;font:800 .76em/1.6 monospace;letter-spacing:.14em;color:#7bf4c6}
+.bh-target,.bh-info,.bh-compass,.bh-use,.bh-bag{position:absolute}
+.bh-target,.bh-info,.bh-compass,.bh-use{left:50%;transform:translateX(-50%);text-align:center}
+.bh-target{top:calc(50% - .7em);text-shadow:1px 1px 2px #000;font:600 26px monospace;pointer-events:none}
+.bh-compass{top:4%;color:#ffe481}
+.bh-info{bottom:15%;max-width:36em;width:53%;font-weight:550}
+.bh-bag{right:2%;top:15%;color:#85ffea}
+.harbour3 .bh-use,.harbour3 .bh-modal button:first-child{background:#75f7cd;color:#0b2840;font-weight:850;box-shadow:0 4px 0 #158675}
+.harbour3 .bh-use{bottom:5%}.harbour3 .bh-use:active{transform:translate(-50%,3px)}
+.bh-touch{top:auto;bottom:5%;align-items:flex-end}
+.bh-pad{display:grid;grid-template-columns:repeat(3,50px);gap:5px}
+.harbour3 .bh-pad button{padding:0;width:50px;height:48px;background:#112441af}
+.bh-pad button:first-child{grid-column:2}.bh-pad button:nth-child(2){grid-column:1}
+.bh-modal{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(90deg,#06152dbd,#15395627);overflow:auto;padding:1em;touch-action:pan-y}
+.harbour3 [hidden]{display:none!important}
+.bh-modal article{background:#102542ef;max-width:31em;padding:clamp(18px,4vw,44px);box-shadow:0 8px 0 #071832;border:1px solid #74fad760;border-radius:16px;margin:auto auto auto 6vw}
+.bh-modal h1{font:900 clamp(28px,4vw,56px)/1 system-ui;color:#fff;letter-spacing:-.045em;margin:.25em 0 .45em}
+.bh-modal p{font-weight:450;margin:.8em 0;color:#f5f8ff}
+.bh-modal article>div{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.3em}
+@media(max-width:980px){
+ .bh-compass{top:19%;font-size:.94em}.bh-bag{top:3%;right:14%;font-size:.87em}.bh-info{bottom:19%;width:48%}
+ .bh-pause span{display:none}.bh-pad{grid-template-columns:repeat(3,43px)}.harbour3 .bh-pad button{width:43px;height:44px}
+}
+@media(max-width:650px){
+ .bh-top div{max-width:76%}.bh-bag{top:23%;right:2%;padding:.45em}.bh-compass{top:15%;width:max-content;max-width:95%}
+ .bh-info{bottom:25%;width:94%}.bh-modal article{margin:auto}
+ .harbour3 .bh-use{left:auto;right:2%;bottom:13%;transform:none;max-width:52%}.harbour3 .bh-use:active{transform:none}
+}
+@media(max-height:510px){
+ .bh-top{top:2%}.bh-top div{font-size:12px;padding:.4em .7em}.bh-compass{top:19%;padding:.4em}.bh-bag{top:3%;right:13%;font-size:12px}
+ .bh-info{bottom:20%;width:48%;font-size:12px;padding:.45em}.bh-modal article{margin:auto;padding:14px}.bh-modal p{margin:.45em 0}
+ .harbour3 .bh-use{bottom:4%;font-size:13px}.bh-touch{bottom:4%}
+}
+.harbour3 .bh-modal.compare article{max-width:min(94vw,36rem);margin:auto;padding:clamp(14px,3vw,28px)}
+.bh-modal.compare h1{font-size:clamp(1.55rem,3.7vw,2.2rem)}
+.bh-modal.compare .clue{color:#fff;margin:.7em 0}.bh-modal.compare b{color:#92f8d9}
+.bh-modal.compare article>div{display:grid;gap:.65rem;margin-top:.8rem}
+.harbour3 .bh-modal.compare button:not(:last-child){color:#102542;background:#f2fafb;text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:0 3px #82c5d7}
+.harbour3 .bh-modal.compare button:not(:last-child):hover{background:#aaf6dc}
+.bh-modal.compare .reason{background:#fff1c6;color:#432814;border-radius:8px;padding:.6em;font-weight:650}
+.bh-modal.compare .ticket{border:1px solid #70d9ec;padding:.55em}
+.harbour3 .bh-modal{overscroll-behavior:contain}
+@media(max-height:530px){.harbour3 .bh-modal.compare article{padding:12px}.bh-modal.compare h1{font-size:1.22rem}.bh-modal.compare p{margin:.26rem 0}.harbour3 .bh-modal.compare button{min-height:38px;padding:.43rem}}
+
+.island .pin.gold{background:#ffdb67;outline:3px solid #173254}.island .pin.closed{background:#ebf2fa;color:#334867;cursor:default}.activity-nav button:disabled{opacity:.63;cursor:default}.harbour3 .bh-modal{overflow:auto;align-items:safe center}.harbour3 .bh-modal article{max-height:calc(100dvh - 40px);overflow:auto;box-sizing:border-box}.harbour3 .bh-modal.editing button{min-height:38px;padding:.48rem}.harbour3 .bh-modal.editing p{margin:.35rem 0}

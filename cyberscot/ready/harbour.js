@@ -1,14 +1,14 @@
 // Mission 1 uses the same stored decisions as the original help-desk activities.
 const harbourStops=['Help desk','Crew checks','Crew chat','Ticket collection'];
 const shiftNotes=[
-  'Isla can take her ticket photo down and ask the box office about replacing the exposed code. Hamza was right to check first. He keeps his password private because the sender could use it to open his tickets. The organiser needs Rory’s number to change his shift. Visitors just need the gate time. While the website is down, people cannot buy tickets or check stage times and may lose confidence in Clydebeat.',
+  'Isla can take her ticket photo down and ask the box office about replacing the exposed code. Hamza was right to check first. He keeps his password private because the sender could use it to open his tickets. The organiser needs Rory’s number to change his shift. Visitors just need the gate time. While the website is down, people cannot buy tickets or check stage times and may lose confidence in Amplify Live.',
   'Leila shares your findings with the organiser. Together, they can give volunteers their own sign-ins, restrict the contact sheet and arrange the iPad update. Each action addresses a different weakness.',
   'Mairi’s booking stays as she left it. The supervising adult can secure the session without anyone making a test change. A friend’s suggestion cannot give you permission to use someone else’s account.',
   'The ticket desk supervisor closes the open session before the next visitor uses the desk. You helped the visitor without taking a photo of their private details.'
 ];
 function volunteerContactList(){
-  return `<section class="volunteer-rota" aria-label="Clydebeat volunteer contact list">
-    <div class="rota-heading"><strong>Clydebeat crew</strong><small>Opening day · Shift contacts</small></div>
+  return `<section class="volunteer-rota" aria-label="Amplify Live volunteer contact list">
+    <div class="rota-heading"><strong>Amplify Live crew</strong><small>Opening day · Shift contacts</small></div>
     <ul>
       <li><span class="rota-initials" aria-hidden="true">RK</span><div><strong>Rory Kerr</strong><small>Harbour Gate</small><span>07700 900126</span></div></li>
       <li><span class="rota-initials" aria-hidden="true">LG</span><div><strong>Leila Grant</strong><small>Ticket scanner team</small><span>07700 900182</span></div></li>
@@ -21,39 +21,39 @@ function shiftEvidence(index){
       <article aria-label="Email received by Hamza" style="margin:.75rem;padding:1rem;background:#fff;color:#28203e;border:1px solid #cbc7d7;border-radius:.6rem;overflow-wrap:anywhere">
         <div style="color:#57456e;font-weight:bold">✉ &nbsp; Hamza’s inbox</div>
         <h4 style="margin:.75rem 0">Please confirm your festival booking</h4>
-        <div><strong>From</strong> &nbsp; Clydebeat Box Office<br><small>bookings@ticket-check.example</small></div>
+        <div><strong>From</strong> &nbsp; Amplify Live Box Office<br><small>bookings@ticket-check.example</small></div>
         <div style="padding-bottom:.65rem;border-bottom:1px solid #d8d4df"><strong>To</strong> &nbsp; Hamza</div>
-        <p>Hi Hamza,</p><p>We’re checking tickets before the festival opens. Please reply with your Clydebeat account password so we can keep your booking active.</p>
-        <p>Thanks,<br>Clydebeat Box Office</p>
+        <p>Hi Hamza,</p><p>We’re checking tickets before the festival opens. Please reply with your Amplify Live account password so we can keep your booking active.</p>
+        <p>Thanks,<br>Amplify Live Box Office</p>
       </article>
       <p><strong>Help desk note</strong><br>Hamza did the right thing by checking with us before replying. We didn’t send it. What is the sender trying to get, and what should Hamza do?</p>
     </details>`+
     '<details class="handover"><summary>Volunteer contact list<small>Festival organiser · Opening day</small></summary>'+volunteerContactList()+'<p><strong>Organiser’s note</strong><br>“If the Harbour Gate opens early, I need to ring Rory to change his shift. Who else needs to see his mobile number?”</p></details>'+
     `<details class="handover"><summary>Ticket booking site<small>Box office · Visitor’s screen</small></summary>
-      <section class="booking-outage" aria-label="Preview of the Clydebeat website during the outage">
-        <div class="outage-address"><span aria-hidden="true">● ● ●</span> clydebeat.example/tickets</div>
-        <div class="outage-brand">Clydebeat <small>Port Clyde Music Festival</small></div>
+      <section class="booking-outage" aria-label="Preview of the Amplify Live website during the outage">
+        <div class="outage-address"><span aria-hidden="true">● ● ●</span> amplifylive.example/tickets</div>
+        <div class="outage-brand">Amplify Live <small>Bracken Bay Music Festival</small></div>
         <div class="outage-message"><small>Error 503 · Service unavailable</small>
           <h4>Our website is down</h4>
           <p>Ticket sales and festival information are currently unavailable. Please try again later.</p>
         </div>
       </section>
-      <p><strong>Box office note</strong><br>“One visitor wanted to buy a ticket. Another wanted to check the stage times. Both saw this page. If it stays like this, how might they feel about coming to Clydebeat?”</p>
+      <p><strong>Box office note</strong><br>“One visitor wanted to buy a ticket. Another wanted to check the stage times. Both saw this page. If it stays like this, how might they feel about coming to Amplify Live?”</p>
     </details></div></aside>`;
-  if(index===1)return '<aside class="desk-evidence"><h3>Three jobs at Clydebeat</h3><p>Leila has received three separate notes from the festival crew. Each describes a different problem. Read each note, then answer the question directly underneath it. For the contact list, try the sharing controls before choosing your answer.</p></aside>';
+  if(index===1)return '<aside class="desk-evidence"><h3>Three jobs at Amplify Live</h3><p>Leila has received three separate notes from the festival crew. Each describes a different problem. Read each note, then answer the question directly underneath it. For the contact list, try the sharing controls before choosing your answer.</p></aside>';
   if(index===2)return '<aside class="desk-evidence"><h3>Crew chat</h3><div class="chat-bubble"><b>Euan · to you</b><p>Mairi used the festival’s ticket collection iPad and walked away without signing out. Can you try changing her booking to see if the account is safe? We can change it back.</p></div><details class="mini-demo"><summary>Open your decision card</summary><dl class="decision-card"><dt>Stop</dt><dd>Leave the booking untouched while you decide.</dd><dt>Check</dt><dd>Who owns the account? Who has given permission?</dd><dt>Choose</dt><dd>Choose an action you are allowed to take.</dd><dt>Tell</dt><dd>Who can secure the account without sharing the details?</dd></dl></details></aside>';
-  return '<aside class="desk-evidence"><h3>At festival ticket collection</h3><p>Later, a different visitor collects their tickets and walks away. Their festival booking is still open on the shared iPad.</p><div class="booking-slip"><b>Clydebeat ticket booking</b><dl><dt>Visitor</dt><dd>Callum Reid</dd><dt>Home address</dt><dd>8 Harbour Lane, Port Clyde</dd><dt>Session</dt><dd>Signed in · Booking can be changed</dd></dl><small>Fictional booking</small></div><div class="chat-bubble"><b>Euan · beside you</b><p>Can you send me a picture of that?</p></div></aside>';
+  return '<aside class="desk-evidence"><h3>At festival ticket collection</h3><p>Later, a different visitor collects their tickets and walks away. Their festival booking is still open on the shared iPad.</p><div class="booking-slip"><b>Amplify Live ticket booking</b><dl><dt>Visitor</dt><dd>Callum Reid</dd><dt>Home address</dt><dd>8 Harbour Lane, Bracken Bay</dd><dt>Session</dt><dd>Signed in · Booking can be changed</dd></dl><small>Fictional booking</small></div><div class="chat-bubble"><b>Euan · beside you</b><p>Can you send me a picture of that?</p></div></aside>';
 }
 
 class ClydebeatGate extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `<section class="desk-evidence" aria-label="Gate scanner activity">
       <h3>I posted my ticket. What now?</h3>
-      <p>Isla tells the box office, “I was so excited I got a Clydebeat ticket that I posted it on Instagram. My friend just pointed out you can see the QR code. Could someone else get in with it?”</p><p>Leila looks after the ticket scanners. She says, “Each ticket code works once. Let’s test what happens if someone copies it.” She gives you a practice ticket and a screenshot with the same code. Try both, then help Isla decide what to do.</p>
+      <p>Isla tells the box office, “I was so excited I got a Amplify Live ticket that I posted it on Instagram. My friend just pointed out you can see the QR code. Could someone else get in with it?”</p><p>Leila looks after the ticket scanners. She says, “Each ticket code works once. Let’s test what happens if someone copies it.” She gives you a practice ticket and a screenshot with the same code. Try both, then help Isla decide what to do.</p>
       <p><strong>Before you scan:</strong> If the screenshot is scanned first, what do you think Isla will see when she scans her ticket? Make your prediction, then try it.</p>
       <div class="gate-phone" data-state="ready">
         <div class="gate-sensor" aria-hidden="true"></div>
-        <div class="gate-top"><b>Clydebeat</b><span>Harbour Gate</span></div>
+        <div class="gate-top"><b>Amplify Live</b><span>Harbour Gate</span></div>
         <div class="gate-lens" aria-hidden="true">
           <div class="gate-frame"><img width="116" height="116" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHQAAAB0AQAAAAB84SuKAAAAt0lEQVR4nOWUuw3DQAxDH4P01AbefyxvoJuAKZwin8ZWmbARBOiB0gE8hVetG+/6g15SLZWkGvFOoNvJwP8OyOCjTO8pXZv/7E3N+TRtSM/4JVFHGb1fgFXOdH+xREBD3kVvUK66zpPQBjrupAe8nbYT4+v8DdhVNLX3yfkP/yShcWew/x0Etr1Q5vnTyjbJzzN/+wb7Sb8v/tDa6DHvRnT1iA+lEGrgryDwogFf//+f+Ts9/2v9AxlZToEMLsOqAAAAAElFTkSuQmCC" alt=""><i></i></div>
         </div>
@@ -132,7 +132,7 @@ class ClydebeatContactSheet extends HTMLElement {
       <p>A link to the volunteer contact list has landed in a festival visitors’ chat. Open it as a visitor and see what you can find out.</p>
       <div class="booking-slip">
         <strong>Visitor’s phone · Festival chat</strong>
-        <p>Forwarded link: Clydebeat volunteer contacts</p>
+        <p>Forwarded link: Amplify Live volunteer contacts</p>
         <button type="button" data-open>Open link as a visitor</button>
         <div role="status" aria-live="polite" aria-atomic="true" data-result></div>
       </div>

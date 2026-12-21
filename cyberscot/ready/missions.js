@@ -3,7 +3,7 @@ const missions=[
   {
     "id": "community",
     "number": 1,
-    "title": "Port Clyde Goes Online",
+    "title": "Bracken Bay Goes Online",
     "badge": "Community Signal",
     "intro": "Join Leila, who looks after the festival’s ticket scanners, and help the crew get ready for opening day. First, Isla has posted her ticket on Instagram with the QR code showing. Help the box office work out what she should do now. Later, you’ll check how staff protect volunteer details and visitors’ bookings.",
     "lessons": "2–3",
@@ -16,7 +16,7 @@ const missions=[
         "evidence": "Hamza has received a message asking for his booking password. The organiser uses a private list to contact volunteers. Visitors use the festival website to buy tickets.",
         "questions": [
           {
-            "prompt": "Password request · Hamza has already shown the email to the real box office. What should staff explain to him?",
+            "prompt": "Hamza showed the email to the real ticket desk. What should they tell him?",
             "options": [
               "Keep the password private; the sender could open your tickets.",
               "Send the password now; changing it later will protect you.",
@@ -27,7 +27,7 @@ const missions=[
             "explanation": "The password could let the sender sign in as Hamza. The real box office has confirmed it did not send the request, so he should keep his password private and not reply."
           },
           {
-            "prompt": "Volunteer contact list · Harbour Gate is opening early. Who needs Rory’s mobile number to tell him his shift has changed?",
+            "prompt": "The gate opens early. Who needs Rory’s number to tell him his new time?",
             "options": [
               "Every visitor needs the number to ask about gate times.",
               "The organiser needs the number to arrange Rory’s changed shift.",
@@ -38,9 +38,9 @@ const missions=[
             "explanation": "The organiser needs Rory’s number to contact him about his shift. Visitors need the opening time, not his private number."
           },
           {
-            "prompt": "Ticket booking site · Two visitors see “Our website is down”. What should the box office tell the organiser?",
+            "prompt": "Two visitors see “Our website is down”. What should the ticket desk report?",
             "options": [
-              "Both services are unavailable; visitors may lose confidence in Clydebeat.",
+              "Both services are unavailable; visitors may lose confidence in Amplify Live.",
               "Only tickets are unavailable; stage times remain on that website.",
               "Both services are unavailable; the whole festival must be cancelled."
             ],
@@ -49,7 +49,7 @@ const missions=[
             "explanation": "The error says ticket sales and festival information are unavailable. Both visitors are affected. An outage does not prove the festival is cancelled."
           },
           {
-            "prompt": "The website is down. What do you know for certain?",
+            "prompt": "The site is down. What do you know for sure?",
             "options": [
               "Visitors cannot use those services while the website is unavailable.",
               "An attacker has stolen every booking stored on the website.",
@@ -68,7 +68,7 @@ const missions=[
         "evidence": "A. Three volunteers share a booking login. B. A public crew sheet includes mobile numbers. C. An iPad has skipped an update that fixes a known fault.",
         "questions": [
           {
-            "prompt": "Booking desk · The log says “crew” changed a booking. What can the organiser tell from that entry?",
+            "prompt": "The log says “crew” changed a booking. What does that tell us?",
             "options": [
               "All three volunteers changed the booking at the same time.",
               "The last volunteer at the desk definitely changed the booking.",
@@ -79,7 +79,7 @@ const missions=[
             "explanation": "The log identifies the shared account, not the person using it. Any of the three volunteers could have used that login."
           },
           {
-            "prompt": "Contact sheet · A visitor opens the forwarded link and sees Leila’s number. What changes when the organiser chooses “Named crew members only”?",
+            "prompt": "A visitor can see Leila’s number. What changes if only named staff can open the list?",
             "options": [
               "Visitors lose access, but may still have copied the number.",
               "Visitors lose the link when it disappears from their chat.",
@@ -90,7 +90,7 @@ const missions=[
             "explanation": "Restricting access blocks the visitor from reopening the list. It cannot remove a number they have already copied or a link from their chat."
           },
           {
-            "prompt": "Gate iPad · The screen says “Update pending”. What should you tell the gate supervisor?",
+            "prompt": "The iPad says “Update pending”. What should you tell the person in charge?",
             "options": [
               "The notice proves someone has already exploited the known fault.",
               "The fix is waiting, so the fault may still remain.",
@@ -101,7 +101,7 @@ const missions=[
             "explanation": "Pending means the update has not been installed. The fault may still be present, but this does not prove anyone has used it."
           },
           {
-            "prompt": "Which change would make future booking changes easier to trace?",
+            "prompt": "How could we tell who changes a booking next time?",
             "options": [
               "Keep the shared login and write its password beside the iPad.",
               "Give each authorised volunteer their own sign-in for the booking system.",
@@ -120,7 +120,7 @@ const missions=[
         "evidence": "“Mairi used the festival’s ticket collection iPad and walked away without signing out. Can you try changing her booking to see if the account is safe? We can change it back.”",
         "questions": [
           {
-            "prompt": "Crew chat · Euan wants you to test a change to Mairi’s booking. Has anyone given you permission?",
+            "prompt": "Euan asks you to change Mairi’s booking. Do you have permission?",
             "options": [
               "Yes; Euan says the changes can be undone straight afterwards.",
               "No; an open booking does not give permission to change it.",
@@ -131,7 +131,7 @@ const missions=[
             "explanation": "An open session is not permission. Euan’s suggestion and promise to undo a change do not authorise you to change Mairi’s booking."
           },
           {
-            "prompt": "Crew chat · What should you say back to Euan?",
+            "prompt": "What should you tell Euan?",
             "options": [
               "Change one detail, then restore it before Mairi comes back.",
               "Photograph the booking, then make the change Euan has suggested.",
@@ -142,7 +142,7 @@ const missions=[
             "explanation": "Leaving the booking alone avoids an unauthorised change. The ticket desk supervisor can secure the open session."
           },
           {
-            "prompt": "Which person could authorise a check of the booking system?",
+            "prompt": "Who can give permission to check the booking system?",
             "options": [
               "A friend who promises any changes can be undone afterwards.",
               "A visitor who has noticed the iPad is still unlocked.",
@@ -152,7 +152,7 @@ const missions=[
             "hint": "Permission must come from someone responsible for the system."
           },
           {
-            "prompt": "What should you include when quietly reporting the open session?",
+            "prompt": "What should you tell staff about the screen left open?",
             "options": [
               "The location of the iPad and that a booking remains open.",
               "A photo of every booking so the whole crew can inspect it.",
@@ -171,7 +171,7 @@ const missions=[
         "evidence": "Callum’s booking is still on screen with his name and home address. Euan asks for a photo.",
         "questions": [
           {
-            "prompt": "Ticket collection · What private detail could Euan learn from a photo of Callum’s screen?",
+            "prompt": "What could Euan learn from a photo of Callum’s screen?",
             "options": [
               "It would show the gate where a volunteer is working.",
               "It would show the home address where Callum is living.",
@@ -182,7 +182,7 @@ const missions=[
             "explanation": "The home address tells someone where Callum lives. His password and a volunteer’s gate assignment are not shown on this booking."
           },
           {
-            "prompt": "Ticket collection · Euan asks you to send the photo. What should you do next?",
+            "prompt": "Euan wants a photo. What should you do?",
             "options": [
               "Leave the details untouched and quietly tell the desk supervisor.",
               "Send the picture privately and ask Euan to delete it.",
@@ -193,7 +193,7 @@ const missions=[
             "explanation": "A photo would create another copy of Callum’s private details. Tell the supervisor quietly so they can secure the booking, without photographing or editing it."
           },
           {
-            "prompt": "Which message gives the supervisor enough information to help?",
+            "prompt": "Which message tells staff enough to help?",
             "options": [
               "“Here is Callum’s address; I have copied it into our chat.”",
               "“The ticket iPad is still signed in with a booking open.”",
@@ -203,7 +203,7 @@ const missions=[
             "hint": "Describe the open session without spreading the private information."
           },
           {
-            "prompt": "Why is sending a private photo still a problem?",
+            "prompt": "Why could a photo sent in private still cause harm?",
             "options": [
               "It automatically changes the address saved in the booking system.",
               "It guarantees the festival team will cancel the visitor’s tickets.",
@@ -221,7 +221,7 @@ const missions=[
     "number": 3,
     "title": "The Account Vault",
     "badge": "Account Keeper",
-    "intro": "Adam has spotted a problem with his passwords. Niamh runs the ticket desk and is checking her team’s accounts. Work with them to choose safer settings. Use the made-up accounts to try out your ideas.",
+    "intro": "Adam has spotted a problem with his passwords. Katie runs the ticket desk and is checking her team’s accounts. Work with them to choose safer settings. Use the made-up accounts to try out your ideas.",
     "lessons": "7–8",
     "steps": [
       {
@@ -232,7 +232,7 @@ const missions=[
         "evidence": "Adam uses the same long passphrase for his games account and his festival tickets. The games service says some passwords have been exposed.",
         "questions": [
           {
-            "prompt": "Why could his ticket account be affected?",
+            "prompt": "Why might Adam’s tickets be at risk?",
             "options": [
               "The long password will expire on both services together.",
               "The exposed password could unlock his ticket account too.",
@@ -242,7 +242,7 @@ const missions=[
             "hint": "Which part of Adam’s setup connects the accounts?"
           },
           {
-            "prompt": "How should Adam choose a new password?",
+            "prompt": "How should Adam pick a new password?",
             "options": [
               "Save the old password in a manager for both accounts.",
               "Add the festival year to his old games account password.",
@@ -252,7 +252,7 @@ const missions=[
             "hint": "Storing a reused password still leaves it reused."
           },
           {
-            "prompt": "Would changing only his ticket password fix the password reuse?",
+            "prompt": "Is changing just the ticket password enough to fix the reuse?",
             "options": [
               "Yes, provided the new ticket password is long and unique.",
               "Yes, provided the new ticket password is the old one reversed.",
@@ -262,7 +262,7 @@ const missions=[
             "hint": "The two accounts should no longer share a password."
           },
           {
-            "prompt": "What can an approved password manager help Adam do?",
+            "prompt": "How can a password manager help Adam?",
             "options": [
               "Publish his passwords so trusted friends can help remember them.",
               "Create different passwords and store them for the account owner.",
@@ -277,11 +277,11 @@ const missions=[
         "title": "Lock Down the Account",
         "time": 25,
         "brief": "Set up this practice account. A second sign-in check can help even if a password is exposed. Recovery information helps the owner regain access.",
-        "source": "Practice settings · Niamh’s box office account",
-        "evidence": "Niamh, the box office lead, is setting up her own staff account on a iPad that other crew members also use. Her password is reused, her second sign-in check is off and her recovery address is visible on the public profile.",
+        "source": "Practice settings · Katie’s box office account",
+        "evidence": "Katie, the box office lead, is setting up her own staff account on a iPad that other crew members also use. Her password is reused, her second sign-in check is off and her recovery address is visible on the public profile.",
         "questions": [
           {
-            "prompt": "Choose a password",
+            "prompt": "Pick a password",
             "options": [
               "A long random-word password used for this account alone.",
               "A long crew-name password with the public festival date.",
@@ -291,7 +291,7 @@ const missions=[
             "hint": "Choose a long secret that would not unlock another service."
           },
           {
-            "prompt": "Second sign-in check",
+            "prompt": "Pick a second sign-in check",
             "options": [
               "Keep it switched off when using the shared crew iPad.",
               "Use a second check controlled by the account owner alone.",
@@ -301,7 +301,7 @@ const missions=[
             "hint": "A second check helps when only the password is exposed."
           },
           {
-            "prompt": "Email for getting back into the account",
+            "prompt": "Pick an email to get back into the account",
             "options": [
               "A private mailbox controlled by the current account owner.",
               "A public mailbox listed on the festival volunteer profile.",
@@ -311,7 +311,7 @@ const missions=[
             "hint": "Check both visibility and who can actually recover the account."
           },
           {
-            "prompt": "Niamh finishes on the shared iPad. What should she do?",
+            "prompt": "Katie is done with the shared iPad. What should she do?",
             "options": [
               "Leave her account open so the next volunteer can continue.",
               "Share her recovery details so the next volunteer can sign in.",
@@ -340,7 +340,7 @@ const missions=[
             "hint": "A display name alone does not verify the request."
           },
           {
-            "prompt": "Adam already shared the code. What next?",
+            "prompt": "What if Adam has already sent the code?",
             "options": [
               "Contact the real help desk for help securing the account.",
               "Delete the message and wait for the code to expire.",
@@ -350,7 +350,7 @@ const missions=[
             "hint": "Someone might already be signed in. The real help desk can help Adam get control back."
           },
           {
-            "prompt": "Why does the familiar display name not settle whether to trust it?",
+            "prompt": "Why can’t Adam trust the name on the message?",
             "options": [
               "Another person may be pretending to be the familiar helper.",
               "Only the real helper can ever use that display name.",
@@ -360,7 +360,7 @@ const missions=[
             "hint": "Names displayed in messages are not proof of identity."
           },
           {
-            "prompt": "What does the unexpected sign-in code tell Adam?",
+            "prompt": "Adam did not ask for a code. What does the code tell him?",
             "options": [
               "Someone has definitely taken over every account that he uses.",
               "A sign-in was requested; he should check through the real service.",
@@ -374,12 +374,12 @@ const missions=[
       {
         "title": "Fix Account Recovery",
         "time": 20,
-        "brief": "Help Niamh check another staff account. Which setting still needs changing?",
+        "brief": "Help Katie check another staff account. Which setting still needs changing?",
         "source": "Settings review · volunteer coordinator",
-        "evidence": "Niamh spots something in the new volunteer organiser’s account. It has its own password, an extra sign-in check and sign-in alerts. But emails for getting back into the account still go to the person who used to do this job.",
+        "evidence": "Katie spots something in the new volunteer organiser’s account. It has its own password, an extra sign-in check and sign-in alerts. But emails for getting back into the account still go to the person who used to do this job.",
         "questions": [
           {
-            "prompt": "Which change should the new organiser make?",
+            "prompt": "What should the new organiser change?",
             "options": [
               "Switch off alerts so the former organiser receives fewer messages.",
               "Use a private recovery address controlled by the new organiser.",
@@ -389,7 +389,7 @@ const missions=[
             "hint": "Private information can still point to the wrong person."
           },
           {
-            "prompt": "Why keep the second sign-in check as well as alerts?",
+            "prompt": "Why keep a second check if you get alerts?",
             "options": [
               "An alert prevents access before somebody enters an exposed password.",
               "An alert makes a reused password safe on every service.",
@@ -399,7 +399,7 @@ const missions=[
             "hint": "Think about the difference between a check and a notification."
           },
           {
-            "prompt": "Who should control the recovery mailbox after the staff change?",
+            "prompt": "Who should have access to the recovery email now?",
             "options": [
               "Every volunteer who still has a copy of the old password.",
               "The former organiser because they originally created the staff account.",
@@ -409,7 +409,7 @@ const missions=[
             "hint": "Account recovery should stay with the current responsible person."
           },
           {
-            "prompt": "Which check would confirm the new recovery details are suitable?",
+            "prompt": "How can the team check that the new recovery details work for them?",
             "options": [
               "Check the address is private and the new organiser can access it.",
               "Check the address is public and every volunteer can search for it.",
@@ -427,7 +427,7 @@ const missions=[
     "number": 4,
     "title": "The Digital Footprint Trail",
     "badge": "Privacy Planner",
-    "intro": "Rowan is going to Clydebeat and wants to share the day with friends. The festival crew wants its updates to be fun without exposing private details or sharing someone else’s photo without permission. Help Rowan edit a post, choose its audience and respond safely to pressure.",
+    "intro": "Rowan is going to Amplify Live and wants to share the day with friends. The festival crew wants its updates to be fun without exposing private details or sharing someone else’s photo without permission. Help Rowan edit a post, choose its audience and respond safely to pressure.",
     "lessons": "9–10",
     "steps": [
       {
@@ -435,10 +435,10 @@ const missions=[
         "time": 15,
         "brief": "A digital footprint includes things you post and things others share about you. Rowan has paused before sharing. Read her made-up draft. What could someone learn from it?",
         "source": "Rowan’s unpublished draft",
-        "evidence": "Rowan is getting ready for Clydebeat. She wants her friends to see how excited she is. She’s just moved and wants her friends to know where to meet. Before she taps Share, she shows you her draft and asks, “Is this OK to post?”",
+        "evidence": "Rowan is getting ready for Amplify Live. She wants her friends to see how excited she is. She’s just moved and wants her friends to know where to meet. Before she taps Share, she shows you her draft and asks, “Is this OK to post?”",
         "questions": [
           {
-            "prompt": "Which two details in the caption could tell a stranger where to find Rowan right now?",
+            "prompt": "Which two clues in the caption show where Rowan is now?",
             "options": [
               "The festival photograph and the title of the festival.",
               "Her home address and being home alone right now.",
@@ -448,17 +448,17 @@ const missions=[
             "hint": "Look at where Rowan invites people to go and what she says she is doing now."
           },
           {
-            "prompt": "What could happen if someone copied the QR code visible on Rowan’s phone?",
+            "prompt": "What if someone copied the QR code on her phone?",
             "options": [
               "Someone could scan the copy first and use her ticket.",
               "Posting the picture automatically cancels her booking with the festival.",
               "The saved screenshot proves which visitor originally bought the ticket."
             ],
             "answer": 0,
-            "hint": "At Clydebeat, each ticket QR code can be used once. Think about what happens if someone with a copy reaches the gate first."
+            "hint": "At Amplify Live, each ticket QR code can be used once. Think about what happens if someone with a copy reaches the gate first."
           },
           {
-            "prompt": "What should you tell Rowan before she taps Share?",
+            "prompt": "What should Rowan do before she taps Share?",
             "options": [
               "Post it now, then remove it when your friends arrive.",
               "Hide your phone number, then share the remaining private details.",
@@ -468,7 +468,7 @@ const missions=[
             "hint": "Check both the caption and the photo. What would someone still learn if Rowan only covered her number?"
           },
           {
-            "prompt": "Rowan deletes a public photo. What might still exist?",
+            "prompt": "What could be left after Rowan deletes a photo?",
             "options": [
               "Every copy disappears when she removes the original public post.",
               "A saved screenshot may still show the details she shared.",
@@ -488,7 +488,7 @@ const missions=[
         "preview": true,
         "questions": [
           {
-            "prompt": "Caption",
+            "prompt": "Pick the words for the post",
             "options": [
               "Home alone at my new address: 14 Shore Road!",
               "Festival tonight with my friends; I really can’t wait!",
@@ -498,7 +498,7 @@ const missions=[
             "hint": "Keep the festival message and leave out private contact and location details."
           },
           {
-            "prompt": "Attachment",
+            "prompt": "Pick what to attach",
             "options": [
               "My ticket picture showing its code and my number.",
               "Euan’s festival portrait shared before he agrees to it.",
@@ -508,7 +508,7 @@ const missions=[
             "hint": "Which picture shares the excitement while keeping tickets private and respecting Euan’s choice?"
           },
           {
-            "prompt": "Audience for this friends-only update",
+            "prompt": "Who should see this update for friends?",
             "options": [
               "Only the festival friends I selected for this update.",
               "Anyone browsing the web, including people I have not met.",
@@ -518,7 +518,7 @@ const missions=[
             "hint": "Who did Rowan actually intend to update?"
           },
           {
-            "prompt": "Euan later agrees to a photo. What should Rowan check first?",
+            "prompt": "Euan now agrees to a photo. What should Rowan check?",
             "options": [
               "That the picture is popular with the whole festival group.",
               "That her phone will remove the picture after one hour.",
@@ -534,10 +534,10 @@ const missions=[
         "time": 25,
         "brief": "You can stop a conversation and ask for help. A helpful response protects the person involved and avoids spreading the material.",
         "source": "Three messages after the show",
-        "evidence": "Someone Rowan only knows from a game asks them to share their live location at Clydebeat. A festival group chat shares a hurtful edit of Euan’s photo. A “Clydebeat prize” form asks for a birthday and home address before explaining the draw.",
+        "evidence": "Someone Rowan only knows from a game asks them to share their live location at Amplify Live. A festival group chat shares a hurtful edit of Euan’s photo. A “Amplify Live prize” form asks for a birthday and home address before explaining the draw.",
         "questions": [
           {
-            "prompt": "The game contact keeps insisting. What should Rowan do?",
+            "prompt": "A player keeps asking. What should Rowan do?",
             "options": [
               "Share the location briefly, then switch it off again.",
               "Decline, stop replying and speak to a trusted adult.",
@@ -557,7 +557,7 @@ const missions=[
             "hint": "How can Rowan get help without giving the image a wider audience?"
           },
           {
-            "prompt": "How should Rowan handle the prize form?",
+            "prompt": "What should Rowan do about the prize form?",
             "options": [
               "Ask the real festival team before entering any private details.",
               "Enter the address first and ask about the draw afterwards.",
@@ -567,7 +567,7 @@ const missions=[
             "hint": "First establish who is asking and why the information is needed."
           },
           {
-            "prompt": "What should Rowan include when reporting the hurtful image?",
+            "prompt": "What should Rowan tell staff about the hurtful picture?",
             "options": [
               "Where it appeared, without spreading another copy through other chats.",
               "Every private conversation Euan has had with the festival crew.",
@@ -586,7 +586,7 @@ const missions=[
         "evidence": "Isla plans to post “Collect my spare pass” with a photo of a spare ticket. The photo includes its entry code and a friend’s face. A friend offers to forward it to other groups.",
         "questions": [
           {
-            "prompt": "Which edit keeps the useful message?",
+            "prompt": "Which new message still helps the group?",
             "options": [
               "Keep the photo but add a request not to forward.",
               "Share a text offer and use the official ticket transfer.",
@@ -596,7 +596,7 @@ const missions=[
             "hint": "Can you achieve the purpose without exposing the code or someone else’s image?"
           },
           {
-            "prompt": "Why could a post still spread outside a private group?",
+            "prompt": "How could a private post reach other people?",
             "options": [
               "A member can save a screenshot and share it elsewhere.",
               "Every private group automatically appears in public web search results.",
@@ -606,7 +606,7 @@ const missions=[
             "hint": "Who controls a screenshot after it is taken?"
           },
           {
-            "prompt": "What should Isla check before using a ticket-transfer website?",
+            "prompt": "How can Isla check the ticket website first?",
             "options": [
               "That its logo uses the same colours as the festival poster.",
               "That it is the transfer service confirmed by the real box office.",
@@ -616,7 +616,7 @@ const missions=[
             "hint": "Use a trusted source to establish which service is authorised."
           },
           {
-            "prompt": "Which part of the spare-pass offer is useful to the group?",
+            "prompt": "What does the group need to know about the spare pass?",
             "options": [
               "A clear photograph of the spare pass and its entry code.",
               "The home address of the friend pictured beside the spare pass.",
