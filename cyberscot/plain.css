@@ -1,0 +1,66 @@
+/* CyberScot public pages and pupil course */
+:root{--blue:#005698;--ink:#162935;--line:#cad5db;--quiet:#465d6a;--violet:var(--blue)}
+body{background:white;color:var(--ink);font:1.1rem/1.55 Arial,Helvetica,sans-serif;margin:0}
+body>header,body>main,body>footer{box-sizing:border-box;width:min(100% - 2.5rem,58rem);max-width:none;margin:auto;padding:0}
+body>header{min-height:4.25rem;display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;justify-content:space-between;padding:.75rem 0;background:white;color:var(--ink);border-bottom:3px solid var(--blue)}
+body>header a:first-child,body>header .brand{color:var(--ink);font-size:1.45rem;font-weight:bold;letter-spacing:-.035em;text-decoration:none}
+body>header a:first-child:before,.intro:before,.intro:after,.routes article:before,.action:after{display:none}
+body>header span,body>header .revision{color:var(--quiet);font:inherit}
+body>header .revision{margin:0;border:0;padding:0;font-size:.85rem}
+body>main{padding:clamp(1.4rem,4vw,2.7rem) 0 3rem}
+body>footer,main footer{font-size:.9rem;color:var(--quiet);border-top:1px solid var(--line);padding:1rem 0 2rem}
+body a,body>header a,.bay-head a,body .routes .action,body .intro .action,summary,.access summary,.guide summary{color:var(--blue);text-underline-offset:.18em;text-decoration:underline;font-weight:normal}
+body a:hover,summary:hover{text-decoration-thickness:2px}
+body :focus-visible{outline:3px solid #c05200;outline-offset:3px}
+body h1,.brief-bay h1{font:700 clamp(1.9rem,4vw,2.4rem)/1.18 Arial,sans-serif;letter-spacing:-.025em;max-width:none;margin:.25rem 0 .85rem;color:var(--ink)}
+body h2,body .pupil-entry h2{font:bold 1.4rem/1.25 Arial,sans-serif;letter-spacing:normal;margin:0 0 .6rem;color:var(--ink)}
+body h3{font-size:1.15rem}
+body .intro,.brief-bay,body .routes article,body .pupil-entry,body .activity,body .panel,body .cards .card:nth-child(n),body .learn-panel,body .guide,body .access,body .extension,body .exhibit-detail,body .support,body .grid article,body .task-start{background:white;color:var(--ink);border:0;box-shadow:none;border-radius:0;padding:0;margin:0 0 1.4rem;min-height:0;overflow:visible}
+body .intro,body .routes,body .cards{display:block}
+body .intro p,body .routes article p,.brief-bay p,.opening p,body .learn-panel p{max-width:64ch;color:inherit;margin:0 0 .85rem}
+body .routes article,body .access,body .guide,body .extension,body .cards .card:nth-child(n),body .grid article{border-top:1px solid var(--line);padding-top:1.2rem}
+body .routes article{padding-bottom:.45rem;align-items:flex-start}
+body .routes .action,body .intro .action{padding:0;background:none;display:inline;font-weight:bold}
+body .pupil-entry .kicker,.activity>.kicker,.activity-nav button[data-step] span{display:none}
+body .pupil-entry{padding:1rem 0;border-top:1px solid var(--line)}
+body .pupil-entry input,body select,body textarea{border-radius:2px;border-color:#657883}
+body .pupil-entry-controls .subtle,.bar .subtle,body .inbox-tools button:not([aria-current]){color:var(--blue);background:white;text-decoration:underline;border:0;padding-left:0}
+body .btn,body :is(.bar,.pupil-entry-controls,#decision,.actions,.extension,.row) button:not(.subtle),body button:is(#finish,#next,#reflect,#check,[type=submit]),body .inbox-tools button[aria-current]{background:var(--blue);border:0;color:white;border-radius:3px;box-shadow:none;padding:.7rem 1.15rem;font:bold 1rem/1.4 Arial,sans-serif;text-decoration:none;cursor:pointer}
+body button[hidden]{display:none}
+body .btn:hover{background:#003e70}
+body .opening{max-width:42rem}
+.opening blockquote{margin:1.3rem 0;padding:.1em 0 .1em 1em;border-left:3px solid var(--blue);font-size:1.2rem;max-width:50ch}
+.opening .safe,body #sync,.bay-head,.opening .start,.brief-bay small,body .intro .label{font:normal 1rem/1.5 Arial,sans-serif;letter-spacing:normal;text-transform:none;color:var(--quiet)}
+.opening .safe{margin:1rem 0 1.7rem}
+.opening .how{padding-top:1.25rem;border-top:1px solid var(--line)}
+.opening ol{padding-left:1.3rem}.opening li{margin-bottom:.5rem;padding-left:.35rem}
+body .bay-head{margin:0 0 1.25rem}
+body .phone{background:#f1f5f7;border:0;border-radius:2px;margin:1.2rem 0;padding:1rem}
+body .phone button{border-radius:2px;box-shadow:none;padding:.65rem .85rem}
+body .phone button:hover{background:#e1eff8;color:var(--ink)}
+body .activity-nav{gap:0;margin:1rem 0 1.5rem}
+body .activity-nav button[data-step],body .activity-nav button[data-message],body .activity-nav #open-final{background:white;color:var(--quiet);border:0;border-bottom:2px solid var(--line);border-radius:0;box-shadow:none;font:normal 1rem/1.35 Arial,sans-serif;padding:.65rem;opacity:1}
+body .activity-nav button[aria-current]:is([data-step],[data-message]){background:#eef5fa;color:#003f74;border-bottom:3px solid var(--blue);font-weight:bold}
+body .activity-nav button:disabled{cursor:default}
+body .learn-panel h3,body .exhibit-detail summary,body .learn-panel strong,body .choice,body .nav-help{color:var(--ink)}
+body .learn-panel,body .task-start{border-left:3px solid var(--line);padding-left:1rem}
+body .choice,body .option,body .setting,body .earned{border-radius:2px;box-shadow:none}
+body .earned{background:#eef6ef;border:0;color:#215032}
+.route-map{list-style:none;padding:0;margin:1.75rem 0 2rem;max-width:42rem}
+.route-map li{position:relative;display:grid;grid-template-columns:2.4rem 1fr;gap:1rem;padding-bottom:1.35rem;align-items:start;color:var(--quiet)}
+.route-map li:not(:last-child):before{content:"";position:absolute;left:calc(1.2rem - 1px);top:2rem;height:calc(100% - 1rem);width:2px;background:#b7c7cf}
+.route-map .station{background:white;position:relative;display:grid;place-items:center;border:2px solid #9aadba;border-radius:50%;height:2.4rem;width:2.4rem;font-weight:bold}
+.route-map .current .station{background:#ffdc79;border-color:#956500;color:var(--ink)}
+.route-map .finished .station{background:var(--blue);color:white;border-color:var(--blue)}
+.route-map b{display:block;margin-top:.22rem}.route-map small{font-size:.95rem}.route-map p{margin:.25rem 0 .65rem}.route-map .current{color:var(--ink)}
+@media(max-width:40rem){body>header{gap:.4rem .75rem}body>header .revision{font-size:.75rem}body>header div span{font-size:.9rem}body .activity-nav:not(.messages){grid-template-columns:1fr 1fr}body .activity-nav button[data-step]{font-size:.94rem}body .pupil-entry-controls input{min-width:0}body .bay-head{gap:.5rem}body .grid{grid-template-columns:1fr}}
+
+body .routes h2 a{font-weight:bold}
+body .pupil-entry .subtle{background:white;border:0;color:var(--blue)}
+body .route-map .btn,body .opening .btn,body .activity .btn{background:var(--blue);color:white;box-shadow:none;border-radius:3px}
+body .route-map .btn:hover,body .opening .btn:hover,body .activity .btn:hover{background:#003e70}
+body .activity-nav button[data-step]:not(:disabled):hover{background:#e7f1fa;color:var(--ink)}
+body .activity-nav button[data-step]:disabled{color:#556773}
+body .activity-nav button[data-step] span{display:none}
+body .intro .action,body .routes .action{background:white;color:var(--blue)}
+body .opening a.btn:focus-visible,body .route-map a.btn:focus-visible{outline-offset:4px}
