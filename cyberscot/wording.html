@@ -1,0 +1,33 @@
+<!doctype html><html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Wording editor | CyberScot</title>
+<link rel="stylesheet" href="wording-editor.css?v=1">
+</head><body>
+<header><a href="./">CyberScot</a><span>Wording editor</span><span id="saved" role="status">Loading pages…</span><button id="review" disabled>Review changes</button></header>
+<main id="app" hidden>
+<div class="toolbar">
+<label>Find wording<input id="search" type="search" placeholder="Search all pages"></label>
+<label>Page or activity<select id="scene"></select></label>
+<button id="toggle" aria-pressed="false">Preview without highlights</button>
+</div>
+<div id="results" hidden></div>
+<div class="desk">
+<section><p class="guide" id="guide">Choose any underlined text to edit it. The other controls in this preview are examples.</p>
+<iframe id="page" title="Page preview" sandbox="allow-same-origin"></iframe></section>
+<aside id="editor"><label>Text on this screen<select id="field"></select></label>
+<label for="draft" id="name">Your wording</label><textarea id="draft" rows="6" maxlength="700" spellcheck="true"></textarea>
+<p id="shared"></p><details open><summary>Live wording</summary><p id="original"></p></details>
+<div class="actions"><button id="undo">Undo edit</button><button id="reset">Use original</button></div>
+<p class="fine">Drafts stay in this browser. Use plain text and leave out pupil details. The editor cannot change scores or correct answers.</p>
+</aside></div>
+<footer><button id="backup">Download draft</button><label class="import">Load draft <input type="file" accept=".json" id="load"></label><button id="discard">Discard changes</button><a href="./teachers.html">Teacher resources</a></footer>
+</main>
+<dialog id="check"><div class="head"><h2>Review changes</h2><button id="close">Back to editing</button></div>
+<div id="diff"></div><h3>Publish with GitHub</h3>
+<p>Only people with write access to CyberCloud9-site can publish. These changes apply to everyone.</p>
+<ol><li>Copy the update below. It includes all previously published edits.</li><li>Open GitHub and sign in. In the wording file, select all the text and paste the update.</li><li>Choose <b>Commit changes</b> on <b>main</b>. After the site updates, reload this editor to check the new wording.</li></ol>
+<div class="actions"><button id="copy">1. Copy update</button><a id="github" hidden href="https://github.com/shando-coder/CyberCloud9-site/edit/main/cyberscot/wording.json" target="_blank" rel="noopener noreferrer">2. Open GitHub</a></div>
+<p id="reviewStatus" role="status"></p><textarea aria-label="Update to copy" readonly id="fallback" hidden></textarea>
+<p class="fine">Prefer a file? Download the draft and send it to the site owner. GitHub keeps the version history.</p></dialog>
+<script src="wording-editor.js?v=1"></script></body></html>
