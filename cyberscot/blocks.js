@@ -29,6 +29,14 @@ function runHarbour(host,leave){
   pane.querySelector('button').focus({preventScroll:true});
  }
  if(!gl){dialog('3D graphics are off','<p>Open this game in Edge or Chrome with hardware acceleration on.</p>',[['Leave game',exit]]);return stop}
+ let retryStop;
+ function graphicsError(error){
+  cancelAnimationFrame(frame);
+  console.error('Block Harbour graphics',error);
+  dialog('The harbour could not load','<p>Try starting the game again. Your course progress is safe.</p>',[['Try again',()=>{stop();retryStop=runHarbour(host,leave)}],['Leave game',exit]]);
+ }
+ on(canvas,'webglcontextlost',e=>{e.preventDefault();graphicsError('Graphics context lost')});
+ try {
  const prog=gl.createProgram();
  function shader(kind,src){
   const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);
@@ -37,8 +45,8 @@ function runHarbour(host,leave){
  }
  shader(gl.VERTEX_SHADER,`
  attribute vec3 position,colour;attribute vec2 uv;attribute float material;
- uniform vec3 eye;uniform vec4 angle;uniform float aspect,clock;
- varying vec3 tint,world;varying vec2 tex;varying float depth,kind;
+ uniform vec3 eye;uniform vec4 angle;uniform float aspect;uniform mediump float clock;
+ varying mediump vec3 tint,world;varying mediump vec2 tex;varying mediump float depth,kind;
  void main(){
   vec3 p=position;
   if(material==2.)p.y+=sin(p.x*.8+clock*1.5+p.z*.4)*.06;
@@ -54,8 +62,8 @@ function runHarbour(host,leave){
  }`);
  shader(gl.FRAGMENT_SHADER,`
  precision mediump float;
- varying vec3 tint,world;varying vec2 tex;varying float depth,kind;
- uniform float clock,show;
+ varying mediump vec3 tint,world;varying mediump vec2 tex;varying mediump float depth,kind;
+ uniform mediump float clock;uniform float show;
  float noise(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));q+=dot(q,q.yzx+19.19);return fract((q.x+q.y)*q.z);}
  void main(){
   vec3 c=tint;
@@ -319,5 +327,6 @@ function runHarbour(host,leave){
  }
  rebuild();frame=requestAnimationFrame(tick);
  dialog('Block Harbour','<p>The stage screens have gone dark. Follow the gold markers to get the show back online.</p>'+controls,[['Start rescue',play],['Leave game',exit]]);
- return stop;
+ } catch(error){graphicsError(error)}
+ return ()=>retryStop?retryStop():stop();
 }
