@@ -98,3 +98,13 @@ body:has(.harbour3){overflow:hidden}
  .bh-info{bottom:20%;width:48%;font-size:12px;padding:.45em}.bh-modal article{margin:auto;padding:14px}.bh-modal p{margin:.45em 0}
  .harbour3 .bh-use{bottom:4%;font-size:13px}.bh-touch{bottom:4%}
 }
+.harbour3 .bh-modal.compare article{max-width:min(94vw,36rem);margin:auto;padding:clamp(14px,3vw,28px)}
+.bh-modal.compare h1{font-size:clamp(1.55rem,3.7vw,2.2rem)}
+.bh-modal.compare .clue{color:#fff;margin:.7em 0}.bh-modal.compare b{color:#92f8d9}
+.bh-modal.compare article>div{display:grid;gap:.65rem;margin-top:.8rem}
+.harbour3 .bh-modal.compare button:not(:last-child){color:#102542;background:#f2fafb;text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:0 3px #82c5d7}
+.harbour3 .bh-modal.compare button:not(:last-child):hover{background:#aaf6dc}
+.bh-modal.compare .reason{background:#fff1c6;color:#432814;border-radius:8px;padding:.6em;font-weight:650}
+.bh-modal.compare .ticket{border:1px solid #70d9ec;padding:.55em}
+.harbour3 .bh-modal{overscroll-behavior:contain}
+@media(max-height:530px){.harbour3 .bh-modal.compare article{padding:12px}.bh-modal.compare h1{font-size:1.22rem}.bh-modal.compare p{margin:.26rem 0}.harbour3 .bh-modal.compare button{min-height:38px;padding:.43rem}}
