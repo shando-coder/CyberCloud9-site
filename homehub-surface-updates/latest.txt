@@ -1,0 +1,4 @@
+product=HomeHubSurface
+version=0.4.1.0
+file=HomeHub-Surface-Update-v0.4.1.zip.b64
+sha256=3b2872cc1f4670cc67ef0a518ae9cac58213bdce63f15c3f762bd74ea37bb2b0
